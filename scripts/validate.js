@@ -1,6 +1,7 @@
 import { DOOMSDAY_PREP, STORY_ORDER } from '../src/data/story.js';
 import { TITLES, TITLE_BY_ID } from '../src/data/titles.js';
 import { RELEASE_ENTRIES, STORY_ENTRIES } from '../src/data/order.js';
+import { STORYLINE } from '../src/data/storyline.js';
 
 const errors = [];
 const err = (m) => errors.push(m);
@@ -55,6 +56,16 @@ for (const id of DOOMSDAY_PREP) if (!TITLE_BY_ID.has(id)) err(`Doomsday preset h
 // 6. release order is sorted
 for (let i = 1; i < RELEASE_ENTRIES.length; i++) {
   if (RELEASE_ENTRIES[i - 1].title.release > RELEASE_ENTRIES[i].title.release) err('Release order is not sorted');
+}
+
+// 7. storyline chapters only reference known titles
+const chapterIds = new Set();
+for (const ch of STORYLINE) {
+  if (chapterIds.has(ch.id)) err(`Storyline has duplicate chapter id ${ch.id}`);
+  chapterIds.add(ch.id);
+  if (!ch.body.length) err(`Storyline chapter ${ch.id} has no text`);
+  const refs = [ch.cover, ...ch.watch, ...ch.body.filter((b) => typeof b !== 'string').map((b) => b.img)];
+  for (const id of refs) if (!TITLE_BY_ID.has(id)) err(`Storyline chapter ${ch.id} references unknown id ${id}`);
 }
 
 // Report

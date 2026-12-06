@@ -3,6 +3,7 @@ import { RELEASE_ENTRIES, STORY_ENTRIES } from './data/order.js';
 import { DOOMSDAY_PREP } from './data/story.js';
 import { POSTERS } from './data/posters.js';
 import { INDIA, INDIA_CHECKED } from './data/india.js';
+import { STORYLINE } from './data/storyline.js';
 
 /** @typedef {import('./data/titles.js').Title} Title */
 
@@ -99,6 +100,7 @@ const ICON = {
   undo: svg('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>'),
   trash: svg('<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>'),
   external: svg('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
+  book: svg('<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>'),
 };
 
 /* ------------------------------ state ------------------------------ */
@@ -148,6 +150,9 @@ const state = load();
 // A #story or #release hash in the URL wins over the saved mode, so a mode can be linked to directly.
 const hashMode = location.hash.replace('#', '');
 if (hashMode === 'story' || hashMode === 'release') state.mode = hashMode;
+
+/** 'watchlist' | 'storyline'. Lives in the URL hash only, so it isn't saved between visits. */
+let page = hashMode === 'storyline' ? 'storyline' : 'watchlist';
 
 let storageOk = true;
 
@@ -474,8 +479,27 @@ app.innerHTML = `
   <div class="wrap">
     <nav class="nav">
       <div class="brand"><span class="logo">MARVEL</span> MARATHON</div>
+      <div class="nav-tabs">
+        <a class="nav-tab" id="tab-watchlist" href="#${state.mode}" data-page="watchlist">${ICON.grid} Watchlist</a>
+        <a class="nav-tab" href="#storyline" data-page="storyline">${ICON.book} Storyline</a>
+      </div>
       <div class="nav-meta">${TITLES.filter((t) => t.inRelease).length} titles · films, series, one-shots, specials &amp; clips</div>
     </nav>
+
+    <div class="story-hero">
+      <span class="eyebrow"><span class="dot"></span> The story so far</span>
+      <h1>The MCU, told as <span class="grad">one story</span></h1>
+      <p class="lede">From the birth of the Infinity Stones to the eve of <b>Avengers: Doomsday</b>, in the order it happens. Tap any poster to see that title's details or mark it watched.</p>
+      <div class="story-stats">
+        <div><b>${STORYLINE.length}</b><span>chapters</span></div>
+        <div><b>Big Bang → 2028</b><span>in-universe</span></div>
+        <div><b>${Math.round(storyWords() / 230)} min</b><span>read</span></div>
+      </div>
+      <div class="callout flat">
+        <span class="co-icon">${ICON.warn}</span>
+        <div class="co-text"><b>Full spoilers, start to finish</b>Every twist, death and post-credits reveal is in here. On a first watch, read only the chapters you've finished; each one shows which titles tell it.</div>
+      </div>
+    </div>
 
     <div class="hero-grid">
       <div>
@@ -590,6 +614,9 @@ app.innerHTML = `
   <div id="content"></div>
 </main>
 
+<section class="wrap story-page" id="story-page" aria-label="Storyline"></section>
+<div class="read-bar" id="read-bar" aria-hidden="true"></div>
+
 <footer class="foot">
   <div class="wrap foot-grid">
     <div>
@@ -600,6 +627,7 @@ app.innerHTML = `
         <li>TV runtimes are estimates (episodes × typical length). Posters come from Wikipedia.</li>
         <li><b>Where to watch in India</b> comes from <a href="https://www.justwatch.com/in" target="_blank" rel="noopener">JustWatch India</a>, checked ${esc(checkedOn)}. Streaming deals change, so use the JustWatch link in each title for the latest.</li>
         <li><b>Doomsday prep</b> narrows the list to the titles picked by Countdown to Doom.</li>
+        <li><b>Storyline</b> retells the main MCU timeline in story order, with detours into other universes where they feed into it.</li>
       </ul>
     </div>
     <div>
@@ -655,6 +683,9 @@ const el = {
   vault: document.getElementById('vault'),
   vaultMsg: document.getElementById('vault-msg'),
   importFile: document.getElementById('import-file'),
+  storyPage: document.getElementById('story-page'),
+  readBar: document.getElementById('read-bar'),
+  tabWatch: document.getElementById('tab-watchlist'),
 };
 
 el.tierChips.innerHTML = TIERS.map(
@@ -665,6 +696,138 @@ el.tierChips.innerHTML = TIERS.map(
 el.kindChips.innerHTML = KINDS.map(
   (k) => `<button class="chip" data-kind="${k.id}" style="--c:#dfe4f2">${ICON[k.icon]}${esc(k.label)}</button>`,
 ).join('');
+
+/* ------------------------------ storyline ------------------------------ */
+
+function storyWords() {
+  let n = 0;
+  for (const ch of STORYLINE) for (const b of ch.body) n += (b.text ?? b).split(/\s+/).length;
+  return n;
+}
+
+function storyFigure(id, side) {
+  const t = TITLE_BY_ID.get(id);
+  return `
+    <figure class="st-fig ${side}">
+      <button class="poster" data-open="${esc(id)}" aria-label="Details for ${esc(t.title)}">${posterHtml(t)}<div class="shade"></div></button>
+      <figcaption>${esc(t.title)} <span>${year(t)}</span></figcaption>
+    </figure>`;
+}
+
+function chapterHtml(ch, i) {
+  const cover = TITLE_BY_ID.get(ch.cover);
+  const src = posterOf(cover);
+  const [a, b] = palette(cover);
+  let figs = 0;
+  const body = ch.body
+    .map((p, j) => {
+      const text = `<p${j === 0 ? ' class="lead"' : ''}>${esc(p.text ?? p)}</p>`;
+      return typeof p === 'string' ? text : `<div class="st-para">${storyFigure(p.img, figs++ % 2 ? 'left' : 'right')}${text}</div>`;
+    })
+    .join('');
+  const quote = ch.quote
+    ? `<blockquote class="st-quote"><p>\u201c${esc(ch.quote[0])}\u201d</p><cite>${esc(ch.quote[1])}</cite></blockquote>`
+    : '';
+  const thumbs = ch.watch
+    .map((id) => {
+      const t = TITLE_BY_ID.get(id);
+      return `<button class="st-thumb" data-open="${esc(id)}" data-watch="${esc(id)}" title="${esc(t.title)}" aria-label="Details for ${esc(t.title)}">${posterHtml(t)}<span class="st-ck">${ICON.check}</span></button>`;
+    })
+    .join('');
+  return `
+    <article class="chapter" id="ch-${esc(ch.id)}" data-ch="${i}">
+      <header class="st-head" style="--a:${a};--b:${b}">
+        ${src && !isLogo(src) ? `<div class="st-head-bg" style="background-image:url('${esc(src)}')"></div>` : ''}
+        <span class="st-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+        <div>
+          <p class="st-kicker">Chapter ${i + 1} · ${esc(ch.when)}</p>
+          <h2>${esc(ch.title)}</h2>
+        </div>
+        <button class="st-cover poster" data-open="${esc(cover.id)}" tabindex="-1" aria-hidden="true">${posterHtml(cover)}</button>
+      </header>
+      <div class="st-body">${body}${quote}</div>
+      <footer class="st-watch">
+        <div class="st-watch-head"><span>Seen in</span><b data-ch-count="${i}"></b></div>
+        <div class="st-strip">${thumbs}</div>
+      </footer>
+    </article>`;
+}
+
+el.storyPage.innerHTML = `
+  <div class="st-layout">
+    <aside class="st-toc" aria-label="Chapters">
+      <p class="st-toc-h">Chapters</p>
+      <ol>
+        ${STORYLINE.map(
+          (ch, i) =>
+            `<li><button data-ch-go="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(ch.title)}<small>${esc(ch.when)}</small></span></button></li>`,
+        ).join('')}
+      </ol>
+    </aside>
+    <div class="st-chapters">
+      ${STORYLINE.map(chapterHtml).join('')}
+      <div class="st-end">
+        <h2>To be continued…</h2>
+        <p>Ready to see it for yourself? The watchlist has every title in this exact order, with your progress.</p>
+        <a class="btn primary" href="#story" data-page="watchlist" data-set-mode="story">${ICON.hourglass} Watch it in story order</a>
+      </div>
+    </div>
+  </div>`;
+
+const tocButtons = [...el.storyPage.querySelectorAll('[data-ch-go]')];
+
+const chapterObserver = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const i = Number(e.target.dataset.ch);
+      tocButtons.forEach((b, j) => b.classList.toggle('active', i === j));
+    }
+  },
+  { rootMargin: '-35% 0px -60% 0px' },
+);
+for (const node of el.storyPage.querySelectorAll('.chapter')) chapterObserver.observe(node);
+
+function updateStoryProgress() {
+  for (const node of el.storyPage.querySelectorAll('[data-watch]')) {
+    const st = status(node.dataset.watch);
+    node.classList.toggle('watched', st === 'w');
+    node.classList.toggle('skipped', st === 's');
+  }
+  STORYLINE.forEach((ch, i) => {
+    const done = ch.watch.filter((id) => status(id) === 'w').length;
+    el.storyPage.querySelector(`[data-ch-count="${i}"]`).textContent = `${done} / ${ch.watch.length} watched`;
+    tocButtons[i].classList.toggle('done', done === ch.watch.length);
+  });
+}
+
+function updateReadBar() {
+  const r = el.storyPage.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+  el.readBar.style.setProperty('--p', String(p));
+}
+
+function syncPage() {
+  const story = page === 'storyline';
+  document.body.classList.toggle('page-storyline', story);
+  for (const a of document.querySelectorAll('.nav-tab')) {
+    if (a.dataset.page === page) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  if (story) {
+    updateStoryProgress();
+    updateReadBar();
+  }
+}
+
+function showPage(next, push = true) {
+  if (next === page) return;
+  if (push) history.pushState(null, '', `#${next === 'storyline' ? 'storyline' : state.mode}`);
+  page = next;
+  closeSuggestions();
+  syncPage();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
 
 /* ------------------------------ countdown ------------------------------ */
 
@@ -697,6 +860,7 @@ setInterval(tickCountdown, 1000);
 let lastItems = [];
 let lastGroups = [];
 let modalId = null;
+let modalOpener = null;
 
 function groupItems(items) {
   const groups = [];
@@ -960,6 +1124,7 @@ function filtersChanged() {
 function syncControls() {
   for (const b of document.querySelectorAll('[data-mode]')) b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === state.view));
+  el.tabWatch.setAttribute('href', `#${state.mode}`);
 
   const entries = state.mode === 'release' ? RELEASE_ENTRIES : STORY_ENTRIES;
   for (const b of el.tierChips.querySelectorAll('[data-tier]')) {
@@ -986,6 +1151,7 @@ function renderAll() {
   renderContent();
   renderStats();
   renderSpotlight();
+  updateStoryProgress();
   if (modalId) renderModal();
 }
 
@@ -1004,6 +1170,7 @@ function refresh() {
   updateEraProgress();
   renderStats();
   renderSpotlight();
+  updateStoryProgress();
   if (modalId) renderModal();
 }
 
@@ -1064,6 +1231,7 @@ function renderModal() {
 }
 
 function openModal(id) {
+  modalOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   modalId = id;
   renderModal();
   el.modal.classList.add('open');
@@ -1078,7 +1246,9 @@ function closeModal() {
   el.modal.classList.remove('open');
   el.modal.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
-  if (id) el.content.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+  if (!id) return;
+  const back = page === 'storyline' ? modalOpener : el.content.querySelector(`[data-id="${CSS.escape(id)}"]`);
+  back?.focus({ preventScroll: true });
 }
 
 function locate(id) {
@@ -1099,6 +1269,7 @@ function locate(id) {
 function viewInRoadmap(id) {
   closeSuggestions();
   if (modalId) closeModal();
+  showPage('watchlist');
   if (!lastItems.some((i) => i.t.id === id)) {
     const d = defaults();
     Object.assign(state, { tiers: d.tiers, kinds: d.kinds, doomsday: false, hideDone: false });
@@ -1200,6 +1371,25 @@ document.addEventListener('click', (e) => {
   if (!target) return;
 
   if (!target.closest('#search')) closeSuggestions();
+
+  const pageLink = target.closest('[data-page]');
+  if (pageLink) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const setMode = pageLink.dataset.setMode;
+    if (setMode && setMode !== state.mode) {
+      state.mode = setMode;
+      renderAll();
+    }
+    showPage(pageLink.dataset.page);
+    return;
+  }
+
+  const chGo = target.closest('[data-ch-go]');
+  if (chGo) {
+    el.storyPage.querySelectorAll('.chapter')[Number(chGo.dataset.chGo)]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
 
   const go = target.closest('[data-sg-go]');
   if (go) return viewInRoadmap(go.dataset.sgGo);
@@ -1339,7 +1529,7 @@ document.addEventListener('keydown', (e) => {
   }
   const target = e.target instanceof Element ? e.target : null;
   if (e.key === 'Enter' && target?.matches('.card, .row-item')) openModal(target.dataset.id);
-  if (e.key === '/' && document.activeElement !== el.q) {
+  if (e.key === '/' && page === 'watchlist' && document.activeElement !== el.q) {
     e.preventDefault();
     el.q.focus();
   }
@@ -1398,9 +1588,10 @@ window.addEventListener(
   'scroll',
   () => {
     cancelAnimationFrame(shieldFrame);
-    shieldFrame = requestAnimationFrame(() =>
-      el.toControls.classList.toggle('show', el.toolbar.getBoundingClientRect().bottom < 0),
-    );
+    shieldFrame = requestAnimationFrame(() => {
+      if (page === 'storyline') updateReadBar();
+      else el.toControls.classList.toggle('show', el.toolbar.getBoundingClientRect().bottom < 0);
+    });
   },
   { passive: true },
 );
@@ -1423,4 +1614,14 @@ window.addEventListener('storage', (e) => {
   renderAll();
 });
 
+window.addEventListener('popstate', () => {
+  const hash = location.hash.replace('#', '');
+  if ((hash === 'story' || hash === 'release') && hash !== state.mode) {
+    state.mode = hash;
+    renderAll();
+  }
+  showPage(hash === 'storyline' ? 'storyline' : 'watchlist', false);
+});
+
 renderAll();
+syncPage();
