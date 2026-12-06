@@ -124,8 +124,11 @@ const defaults = () => ({
   splits: true,
   hoursPerWeek: 10,
   spoilerTipHidden: false,
+  storyChapter: 0,
   progress: {}, // id -> 'w' (watched) | 's' (skipped)
 });
+
+const clampChapter = (v) => Math.min(STORYLINE.length - 1, Math.max(0, Math.round(Number(v)) || 0));
 
 /** Keeps only marks for titles that exist, so an old save or a hand-edited backup can't break rendering. */
 function cleanProgress(p) {
@@ -139,7 +142,13 @@ function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (!saved || typeof saved !== 'object') return defaults();
-    return { ...defaults(), ...saved, progress: cleanProgress(saved.progress), hoursPerWeek: clampPace(saved.hoursPerWeek) };
+    return {
+      ...defaults(),
+      ...saved,
+      progress: cleanProgress(saved.progress),
+      hoursPerWeek: clampPace(saved.hoursPerWeek),
+      storyChapter: clampChapter(saved.storyChapter),
+    };
   } catch {
     return defaults();
   }
@@ -765,8 +774,16 @@ el.storyPage.innerHTML = `
       </ol>
     </aside>
     <div class="st-chapters">
-      ${STORYLINE.map(chapterHtml).join('')}
-      <div class="st-end">
+      <div class="st-deck" id="st-deck">${STORYLINE.map(chapterHtml).join('')}</div>
+      <nav class="st-pager" aria-label="Chapter pages">
+        <button class="st-pg prev" data-ch-step="-1">${ICON.left}<span><small>Previous</small><b></b></span></button>
+        <div class="st-pages">
+          <div class="st-dots">${STORYLINE.map((ch, i) => `<button data-ch-go="${i}" aria-label="Chapter ${i + 1}: ${esc(ch.title)}"></button>`).join('')}</div>
+          <span class="st-count"></span>
+        </div>
+        <button class="st-pg next" data-ch-step="1"><span><small>Next</small><b></b></span>${ICON.right}</button>
+      </nav>
+      <div class="st-end" id="st-end">
         <h2>To be continued…</h2>
         <p>Ready to see it for yourself? The watchlist has every title in this exact order, with your progress.</p>
         <a class="btn primary" href="#story" data-page="watchlist" data-set-mode="story">${ICON.hourglass} Watch it in story order</a>
@@ -774,19 +791,53 @@ el.storyPage.innerHTML = `
     </div>
   </div>`;
 
-const tocButtons = [...el.storyPage.querySelectorAll('[data-ch-go]')];
+const tocButtons = [...el.storyPage.querySelectorAll('.st-toc [data-ch-go]')];
+const dotButtons = [...el.storyPage.querySelectorAll('.st-dots [data-ch-go]')];
+const chapterNodes = [...el.storyPage.querySelectorAll('.chapter')];
+const pager = {
+  deck: document.getElementById('st-deck'),
+  end: document.getElementById('st-end'),
+  prev: el.storyPage.querySelector('.st-pg.prev'),
+  next: el.storyPage.querySelector('.st-pg.next'),
+  count: el.storyPage.querySelector('.st-count'),
+};
 
-const chapterObserver = new IntersectionObserver(
-  (entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      const i = Number(e.target.dataset.ch);
-      tocButtons.forEach((b, j) => b.classList.toggle('active', i === j));
-    }
-  },
-  { rootMargin: '-35% 0px -60% 0px' },
-);
-for (const node of el.storyPage.querySelectorAll('.chapter')) chapterObserver.observe(node);
+/** Shows one chapter card; `dir` is -1 / 1 to slide it in from that side, 0 for no animation. */
+function showChapter(i, dir = 0) {
+  const last = STORYLINE.length - 1;
+  chapterNodes.forEach((node, j) => (node.hidden = j !== i));
+  const node = chapterNodes[i];
+  node.classList.remove('from-next', 'from-prev');
+  if (dir) {
+    void node.offsetWidth;
+    node.classList.add(dir > 0 ? 'from-next' : 'from-prev');
+  }
+  tocButtons.forEach((b, j) => b.classList.toggle('active', i === j));
+  dotButtons.forEach((b, j) => b.classList.toggle('on', i === j));
+  const toc = tocButtons[i].closest('ol');
+  toc.scrollTo({ left: tocButtons[i].offsetLeft - (toc.clientWidth - tocButtons[i].offsetWidth) / 2, behavior: 'smooth' });
+
+  pager.prev.disabled = i === 0;
+  pager.next.disabled = i === last;
+  pager.prev.querySelector('b').textContent = STORYLINE[i - 1]?.title ?? '';
+  pager.next.querySelector('b').textContent = STORYLINE[i + 1]?.title ?? '';
+  pager.count.textContent = `${i + 1} / ${STORYLINE.length}`;
+  pager.deck.classList.toggle('last', i === last);
+  pager.end.hidden = i !== last;
+}
+
+function goChapter(i) {
+  if (i < 0 || i >= STORYLINE.length || i === state.storyChapter) return;
+  const dir = Math.sign(i - state.storyChapter);
+  state.storyChapter = i;
+  save();
+  showChapter(i, dir);
+  const top = el.storyPage.getBoundingClientRect().top + scrollY - 12;
+  if (scrollY > top) window.scrollTo({ top, behavior: 'instant' });
+  updateReadBar();
+}
+
+showChapter(state.storyChapter);
 
 function updateStoryProgress() {
   for (const node of el.storyPage.querySelectorAll('[data-watch]')) {
@@ -801,10 +852,11 @@ function updateStoryProgress() {
   });
 }
 
+/** Overall reading progress: chapters before this one, plus how much of this card has scrolled into view. */
 function updateReadBar() {
-  const r = el.storyPage.getBoundingClientRect();
-  const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-  el.readBar.style.setProperty('--p', String(p));
+  const r = chapterNodes[state.storyChapter].getBoundingClientRect();
+  const within = Math.min(1, Math.max(0, (innerHeight - r.top) / Math.max(1, r.height)));
+  el.readBar.style.setProperty('--p', String((state.storyChapter + within) / STORYLINE.length));
 }
 
 function syncPage() {
@@ -1386,10 +1438,10 @@ document.addEventListener('click', (e) => {
   }
 
   const chGo = target.closest('[data-ch-go]');
-  if (chGo) {
-    el.storyPage.querySelectorAll('.chapter')[Number(chGo.dataset.chGo)]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return;
-  }
+  if (chGo) return goChapter(Number(chGo.dataset.chGo));
+
+  const chStep = target.closest('[data-ch-step]');
+  if (chStep) return goChapter(state.storyChapter + Number(chStep.dataset.chStep));
 
   const go = target.closest('[data-sg-go]');
   if (go) return viewInRoadmap(go.dataset.sgGo);
@@ -1529,6 +1581,9 @@ document.addEventListener('keydown', (e) => {
   }
   const target = e.target instanceof Element ? e.target : null;
   if (e.key === 'Enter' && target?.matches('.card, .row-item')) openModal(target.dataset.id);
+  if (page === 'storyline' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.metaKey && !target?.matches('input, textarea')) {
+    goChapter(state.storyChapter + (e.key === 'ArrowRight' ? 1 : -1));
+  }
   if (e.key === '/' && page === 'watchlist' && document.activeElement !== el.q) {
     e.preventDefault();
     el.q.focus();
