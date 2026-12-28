@@ -3,7 +3,14 @@
 
 export const INDIA_CHECKED = '2026-11-26';
 
-export const INDIA = {
+export interface Availability {
+  jw: string | null;
+  stream: [service: string, link: string][];
+  rent: string[];
+  cinema?: boolean;
+}
+
+export const INDIA: Record<string, Availability> = {
  "iron-man": {
   "jw": "/in/movie/iron-man",
   "stream": [

@@ -1,12 +1,37 @@
 {
-  "name": "mcu-watch-planner",
+  "name": "marvelathon",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Every Marvel title in release order or story order, with progress tracking. No dependencies, no build step.",
+  "description": "MCU archive and watch-order command center: every Marvel title in release or story order, with dossiers, post-credits intel and progress tracking.",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "start": "node scripts/serve.js",
+    "dev": "vite",
+    "start": "vite",
+    "build": "npm run validate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "validate": "node scripts/validate.js",
+    "posters": "node scripts/fetch-posters.js",
     "india": "node scripts/fetch-india.js"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.0",
+    "lucide-react": "^0.544.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.9.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.1.0"
   }
 }

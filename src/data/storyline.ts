@@ -1,3 +1,5 @@
+import type { Chapter } from './types.ts';
+
 /**
  * The main MCU storyline told as prose, chapter by chapter, in in-universe order.
  *
@@ -8,7 +10,7 @@
  *
  * Every id must exist in titles.js (checked by `npm run validate`).
  */
-export const STORYLINE = [
+export const STORYLINE: Chapter[] = [
   {
     id: 'origins',
     title: 'Before the Heroes',
@@ -429,11 +431,11 @@ export const STORYLINE = [
       "Back in New York, Matt and his allies, Jessica Jones among them, keep up the fight against Mayor Fisk's crackdown, and Frank Castle, the Punisher, sets out on one last war of his own.",
       {
         img: 'visionquest',
-        text: "The white Vision who flew away from Westview, now with his memories, sets out to find out who he really is, and the machines of Tony Stark's past, Ultron among them, are not done with him.",
+        text: "The white Vision who flew away from Westview is hiding in an Edinburgh pub, sharing his mind with Tony Stark's old AIs and a captive Ultron. A teenager named Thomas Shepherd turns out to be carrying the soul of his son Tommy, and Vision goes on the run to protect him from the bounty hunter Paladin and the android killer Jocasta. He finally accepts his memories, and Tommy, as his own. Ultron walks away with a new body, and beneath the rubble of Mount Wundagore, Doctor Doom wakes Wanda.",
       },
       {
         img: 'brand-new-day',
-        text: "And Peter Parker, years after the world forgot him, is a full-time Spider-Man in a city that doesn't know his name, a street-level hero whose path crosses with the Punisher and the Hulk.",
+        text: "And Peter Parker, four years after the world forgot him, is a full-time Spider-Man whose powers are starting to change. A telepath tearing through Damage Control's prisons turns out to be Jean Grey, a teenager hunting for the people who took her sister. With help from Frank Castle and Bruce Banner, and after a fight with the Hulk, Peter gets through to her. He stops trying to do it all alone, and introduces himself to Ned again.",
       },
       "In December 2028, fourteen months after New York's darkest day, the New Avengers spot a ship entering Earth's atmosphere. It carries the emblem of the Fantastic Four. The multiverse is crashing in.",
     ],
@@ -447,9 +449,11 @@ export const STORYLINE = [
     body: [
       {
         img: 'doomsday',
-        text: "Every thread leads here. Universes are colliding, Loki is holding the branches of reality together, and Victor von Doom, ruler of Latveria, wearing a face we know from somewhere, has his eyes on the multiverse. Avengers: Doomsday is set to bring Sam Wilson, the New Avengers, Wakanda, Talokan, Thor, Loki, Shang-Chi, the Fantastic Four of Earth-828 and the X-Men of the Fox universe into the same fight.",
+        text: "Universes are colliding in incursions until only three remain: the Avengers' Earth-616, the Fantastic Four's Earth-828 and the X-Men's Earth-10005. Reed Richards has a plan to hold them apart with giant plasma cannons, and asks his estranged friend Victor von Doom, ruler of Latveria, to help. On Earth-828 they find Steve Rogers and Peggy Carter living quietly with their son James, hidden there by Loki. Steve brings the Avengers and the New Avengers to the table.",
       },
-      "A year later, Avengers: Secret Wars closes the Multiverse Saga. Until then, the story so far ends here.",
+      "Thor and Steve travel to the end of time and find Loki dead, the World Heart torn out of the tree that held the multiverse together. Doom did it. His wife and son died in an accident he blames on Steve and Peggy's arrival, and he means to rewrite reality. He turns the cannons on the worlds they were built to save. Scott Lang and Scott Summers give their lives to slow him down.",
+      "Granted the Odinforce, Thor almost wins, but hesitates when Doom's mask comes off and Tony Stark's face looks back at him. Doom kills him. As the last two worlds collide, Doom sacrifices James to complete his ritual and builds a new world out of the wreckage, ruling as God Emperor over heroes who no longer remember who they were. Only Steve remembers, and he is made to fight as a gladiator. Then a small ship crashes down, carrying a Tony Stark from another Earth.",
+      "Avengers: Secret Wars closes the Multiverse Saga in December 2027. Until then, the story so far ends here.",
     ],
   },
 ];

@@ -1,0 +1,130 @@
+import type { Faction } from './types.ts';
+
+export const FACTIONS: Faction[] = [
+  {
+    id: 'avengers', name: 'Avengers', category: 'Team', base: 'Avengers Tower, then the upstate compound',
+    summary: 'Nick Fury\'s response team for threats no single hero could handle, first assembled in 2012.',
+    arc: 'Split by the Sokovia Accords, beaten by Thanos, and reunited to undo the Snap at the cost of Tony Stark and Natasha Romanoff. Dormant for years afterwards until Sam Wilson rebuilds the team in time for Doom.',
+    appearsIn: ['avengers', 'age-of-ultron', 'civil-war', 'infinity-war', 'endgame', 'brave-new-world', 'doomsday'],
+  },
+  {
+    id: 'new-avengers', name: 'New Avengers', category: 'Team', base: 'The Watchtower, New York',
+    summary: 'A group of discarded operatives who were never meant to be a team.',
+    arc: 'Valentina de Fontaine sends them to kill each other. They survive, talk Bob Reynolds back from the Void, and are unveiled to the press as the New Avengers before they can object. Sam Wilson disputes the name.',
+    appearsIn: ['thunderbolts', 'doomsday'],
+  },
+  {
+    id: 'guardians', name: 'Guardians of the Galaxy', category: 'Team', base: 'Knowhere',
+    summary: 'A thief, an assassin, a warrior, a raccoon and a tree who met in prison.',
+    arc: 'They save Xandar, kill a living planet and fight Thanos. After rescuing Rocket from his maker the original line-up parts ways, and Rocket leads a new one.',
+    appearsIn: ['gotg', 'gotg-2', 'infinity-war', 'endgame', 'gotg-holiday', 'gotg-3'],
+  },
+  {
+    id: 'fantastic-four', name: 'Fantastic Four', category: 'Team', base: 'Baxter Building, Earth-828',
+    summary: 'Four astronauts changed by cosmic rays, and the most beloved people on their retro-futurist Earth.',
+    arc: 'They refuse to trade Franklin for their planet and drive Galactus away. When universes start colliding, Reed\'s plan brings them to Earth-616. In Doom\'s new world they serve him, with no memory of who they were.',
+    appearsIn: ['f4-first-steps', 'thunderbolts', 'doomsday'],
+  },
+  {
+    id: 'x-men', name: 'X-Men', category: 'Team', base: 'Xavier\'s School, Earth-10005',
+    summary: 'Mutants who protect a world that fears them, founded by Charles Xavier.',
+    arc: 'Decades of war with Magneto, the government and the future end in an uneasy peace. When their Earth faces an incursion they go to war with another universe and win at a terrible price. Doom destroys their world.',
+    appearsIn: ['xmen-2000', 'x2', 'last-stand', 'xmen-first-class', 'dofp', 'logan', 'deadpool-wolverine', 'the-marvels', 'doomsday'],
+  },
+  {
+    id: 'eternals', name: 'Eternals', category: 'Species', base: 'The Domo',
+    summary: 'Ten immortals sent to Earth seven thousand years ago to protect humanity from Deviants.',
+    arc: 'Their true job was to grow a population large enough to birth a Celestial, and destroy the planet. Most of them choose Earth instead, and Arishem takes three away to be judged.',
+    appearsIn: ['eternals'],
+  },
+  {
+    id: 'defenders', name: 'Defenders', category: 'Team', base: 'New York City',
+    summary: 'Daredevil, Jessica Jones, Luke Cage and Iron Fist, brought together by a threat under Manhattan.',
+    arc: 'They stop the Hand at Midland Circle and go their separate ways. Years later, some of them stand with Matt Murdock against Mayor Fisk.',
+    appearsIn: ['dd-s1', 'jj-s1', 'lc-s1', 'if-s1', 'defenders', 'ddba-s2'],
+  },
+  {
+    id: 'shield', name: 'S.H.I.E.L.D.', category: 'Organization', base: 'The Triskelion, Washington, D.C.',
+    summary: 'The intelligence agency that handles the strange, founded after the Second World War.',
+    arc: 'Hydra grew inside it from the very beginning. Steve Rogers brings both down together in 2014, and what is left goes underground.',
+    appearsIn: ['iron-man', 'thor', 'avengers', 'winter-soldier', 'captain-marvel', 'aos-s1'],
+  },
+  {
+    id: 'hydra', name: 'Hydra', category: 'Organization', base: 'Hidden',
+    summary: 'The Nazi science division that decided it did not need the Nazis.',
+    arc: 'Survives the Red Skull by hiding inside S.H.I.E.L.D., creates the Winter Soldier, and experiments on the Maximoff twins before the Avengers dismantle it.',
+    appearsIn: ['first-avenger', 'winter-soldier', 'age-of-ultron', 'aos-s1'],
+  },
+  {
+    id: 'tva', name: 'Time Variance Authority', category: 'Organization', base: 'Outside time',
+    summary: 'A bureaucracy that prunes any timeline straying from the one it calls sacred.',
+    arc: 'Its founders are a fiction and its staff are kidnapped variants. After He Who Remains dies it turns to protecting the branches instead. Doom leaves it in ruins.',
+    appearsIn: ['loki-s1', 'loki-s2', 'deadpool-wolverine', 'doomsday'],
+  },
+  {
+    id: 'ten-rings', name: 'Ten Rings', category: 'Organization', base: 'Global',
+    summary: 'A thousand-year-old criminal army named after its leader\'s weapons.',
+    arc: 'It kidnaps Tony Stark and is impersonated by a fake Mandarin before the real leader, Xu Wenwu, steps into view. His daughter Xialing inherits it.',
+    appearsIn: ['iron-man', 'iron-man-3', 'os-all-hail-the-king', 'shang-chi', 'visionquest'],
+  },
+  {
+    id: 'masters', name: 'Masters of the Mystic Arts', category: 'Organization', base: 'Kamar-Taj, Nepal',
+    summary: 'Sorcerers who guard Earth from threats beyond ordinary reality.',
+    arc: 'The Ancient One\'s secret costs her Mordo and then her life. Wong becomes Sorcerer Supreme during the Blip, and Wanda later devastates Kamar-Taj.',
+    appearsIn: ['doctor-strange', 'infinity-war', 'endgame', 'no-way-home', 'multiverse-of-madness'],
+  },
+  {
+    id: 'damage-control', name: 'Department of Damage Control', category: 'Organization', base: 'New York',
+    summary: 'A clean-up crew for superhero battles that turned into a police force for super-powered people.',
+    arc: 'From salvaging Chitauri scrap to hunting Kamala Khan, it keeps gaining power. Under Bill Metzger it imprisons and experiments on people like Jean Grey, until it is exposed.',
+    appearsIn: ['homecoming', 'no-way-home', 'ms-marvel', 'she-hulk', 'brand-new-day'],
+  },
+  {
+    id: 'wakanda', name: 'Wakanda', category: 'Nation', base: 'East Africa, Earth-616',
+    summary: 'The most advanced nation on Earth, which spent centuries pretending to be one of the poorest.',
+    arc: 'T\'Challa opens its borders. Thanos invades it, Namor floods it, and Shuri becomes its protector after losing her brother and her mother.',
+    appearsIn: ['eyes-of-wakanda', 'civil-war', 'black-panther', 'infinity-war', 'wakanda-forever', 'doomsday'],
+  },
+  {
+    id: 'talokan', name: 'Talokan', category: 'Nation', base: 'The Atlantic, Earth-616',
+    summary: 'A hidden underwater civilisation built on vibranium of its own.',
+    arc: 'Exposed by a vibranium detector, it goes to war with Wakanda. The two end as wary allies, with Namor expecting Wakanda to need him.',
+    appearsIn: ['wakanda-forever', 'doomsday'],
+  },
+  {
+    id: 'latveria', name: 'Latveria', category: 'Nation', base: 'Eastern Europe, Earth-828',
+    summary: 'A small country with one ruler, who wears a mask.',
+    arc: 'From its capital, Doomstadt, Victor von Doom prepares the ritual that ends the multiverse. The last assault on his fortress fails.',
+    appearsIn: ['doomsday'],
+  },
+  {
+    id: 'asgard', name: 'Asgard', category: 'Realm', base: 'The Nine Realms, later New Asgard in Norway',
+    summary: 'Home of the beings Earth once worshipped as gods.',
+    arc: 'Built on conquests Odin later hid. Thor lets it burn to stop Hela, and its survivors settle in Norway under Valkyrie.',
+    appearsIn: ['thor', 'dark-world', 'ragnarok', 'infinity-war', 'endgame', 'love-and-thunder'],
+  },
+  {
+    id: 'quantum-realm', name: 'Quantum Realm', category: 'Realm', base: 'Beneath the subatomic',
+    summary: 'A place outside normal time and space, reached by shrinking far enough.',
+    arc: 'Where Janet van Dyne was lost for thirty years, the route for the time heist, and the prison of Kang the Conqueror.',
+    appearsIn: ['ant-man', 'ant-man-wasp', 'endgame', 'quantumania'],
+  },
+  {
+    id: 'skrulls', name: 'Skrulls', category: 'Species', base: 'Displaced',
+    summary: 'Shapeshifters whose home was destroyed by the Kree.',
+    arc: 'Fury and Carol Danvers promise them a home and do not deliver. A rebel faction under Gravik tries to take Earth from the inside.',
+    appearsIn: ['captain-marvel', 'far-from-home', 'secret-invasion', 'the-marvels'],
+  },
+  {
+    id: 'kree', name: 'Kree Empire', category: 'Species', base: 'Hala',
+    summary: 'A militaristic interstellar empire guided by an artificial mind.',
+    arc: 'Carol destroys the Supreme Intelligence and leaves Hala in civil war with a dying sun. Dar-Benn tears open space to save it.',
+    appearsIn: ['captain-marvel', 'gotg', 'the-marvels'],
+  },
+  {
+    id: 'black-order', name: 'Black Order', category: 'Team', base: 'Sanctuary II',
+    summary: 'The adopted children Thanos sends ahead of him.',
+    arc: 'Ebony Maw, Proxima Midnight, Corvus Glaive and Cull Obsidian gather the stones for their father. All die, first in 2018 and again when their 2014 selves follow him to the final battle.',
+    appearsIn: ['infinity-war', 'endgame'],
+  },
+];

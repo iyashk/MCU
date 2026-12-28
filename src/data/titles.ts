@@ -1,35 +1,6 @@
-/**
- * @typedef {'film'|'season'|'block'|'one-shot'|'special'|'short'|'scene'|'doc'|'viral'} Kind
- *   block = part of a season, only used in story order (e.g. Agents of S.H.I.E.L.D. S1 E1-7)
- *   scene = a post-credits scene relocated to its in-universe position, only used in story order
- *
- * @typedef {'official'|'derived'|'disputed'|'unplaced'} Conf
- *   official = placed by Disney+'s official MCU timeline
- *   derived  = placed using Chronologeek / Marvel's Official Timeline book / episode tie-ins
- *   disputed = sources disagree on position or date
- *   unplaced = no canonical position (parallel universe or non-narrative)
- *
- * @typedef {Object} Title
- * @property {string} id
- * @property {string} title
- * @property {Kind} kind
- * @property {1|2|3|4} tier        1 core canon, 2 canon-adjacent, 3 other universes, 4 bonus material
- * @property {string} universe
- * @property {string} release      ISO date; see `dp` for how precise it really is
- * @property {'d'|'m'|'y'} dp      exact day / only month known / only year known
- * @property {number} runtime      minutes, 0 = unknown or part of another title
- * @property {number} [eps]
- * @property {string} platform
- * @property {'infinity'|'multiverse'|'other'} saga
- * @property {number} [phase]
- * @property {boolean} inRelease   listed in release order
- * @property {boolean} inStory     listed in story order
- * @property {string} when         in-universe time, free text
- * @property {Conf} conf
- * @property {string} [note]
- * @property {string} [spoiler]    shown in story order only
- * @property {string} [parent]
- */
+import type { Kind, Tier, Title } from './types.ts';
+
+type Extra = Partial<Title>;
 
 /**
  * Source of truth for every title.
@@ -49,7 +20,7 @@ export const U_SSU = "Sony's Spider-Man Universe";
 export const U_VERSE = 'Spider-Verse (animated)';
 export const U_OTHER = 'Other Marvel universe';
 
-function phaseOf(release) {
+function phaseOf(release: string) {
   if (release < '2013-05-03') return 1;
   if (release < '2016-05-06') return 2;
   if (release < '2021-01-01') return 3;
@@ -59,15 +30,15 @@ function phaseOf(release) {
 }
 
 function mk(
-  kind,
-  id,
-  title,
-  release,
-  runtime,
-  when,
-  o = {},
-) {
-  const tier = o.tier ?? 1;
+  kind: Kind,
+  id: string,
+  title: string,
+  release: string,
+  runtime: number,
+  when: string,
+  o: Extra = {},
+): Title {
+  const tier: Tier = o.tier ?? 1;
   const universe = o.universe ?? U616;
   const defaultConf = tier === 1 ? 'official' : tier === 2 ? 'derived' : 'unplaced';
   const is616 = universe === U616;
@@ -91,32 +62,24 @@ function mk(
   };
 }
 
-const film = (id, title, release, runtime, when, o = {}) =>
+const film = (id: string, title: string, release: string, runtime: number, when: string, o: Extra = {}) =>
   mk('film', id, title, release, runtime, when, { platform: 'Theatrical', ...o });
 
-const tv = (
-  id,
-  title,
-  release,
-  eps,
-  avg,
-  when,
-  o = {},
-) => mk('season', id, title, release, eps * avg, when, { eps, platform: 'Disney+', ...o });
+const tv = (id: string, title: string, release: string, eps: number, avg: number, when: string, o: Extra = {}) => mk('season', id, title, release, eps * avg, when, { eps, platform: 'Disney+', ...o });
 
-const oneShot = (id, title, release, runtime, when, o = {}) =>
+const oneShot = (id: string, title: string, release: string, runtime: number, when: string, o: Extra = {}) =>
   mk('one-shot', id, title, release, runtime, when, { platform: 'Disney+ / home media', ...o });
 
 /** Part of a season, only listed in story order. */
 const block = (
-  id,
-  parent,
-  title,
-  release,
-  eps,
-  avg,
-  when,
-  o = {},
+  id: string,
+  parent: string,
+  title: string,
+  release: string,
+  eps: number,
+  avg: number,
+  when: string,
+  o: Extra = {},
 ) =>
   mk('block', id, title, release, eps * avg, when, {
     parent,
@@ -129,7 +92,7 @@ const block = (
   });
 
 /** Post-credits scene shown at its in-universe position, only listed in story order. */
-const scene = (id, parent, title, release, when, o = {}) =>
+const scene = (id: string, parent: string, title: string, release: string, when: string, o: Extra = {}) =>
   mk('scene', id, title, release, 0, when, {
     parent,
     inRelease: false,
@@ -209,15 +172,14 @@ const tier1Films = [
   }),
   film('brand-new-day', 'Spider-Man: Brand New Day', '2026-07-31', 145, '2028', {
     conf: 'disputed',
-    note: "Not in Disney+'s timeline yet. Wikipedia lists it before VisionQuest; Chronologeek and marvelmoviesorder.com place it after, so it sits after here. A December 2026 re-release with new scenes has been reported.",
+    note: "Not in Disney+'s timeline yet. Wikipedia lists it before VisionQuest; Chronologeek and marvelmoviesorder.com place it after, so it sits after here. A longer cut with two extra credits scenes returned to cinemas in December 2026.",
   }),
-  film('doomsday', 'Avengers: Doomsday', '2026-12-18', 165, '2028+', {
+  film('doomsday', 'Avengers: Doomsday', '2026-12-18', 150, '2028+', {
     note: 'US release 18 Dec 2026 (17 Dec in India).',
   }),
-  film('secret-wars', 'Avengers: Secret Wars', '2027-12-01', 0, 'TBA', {
-    dp: 'm',
+  film('secret-wars', 'Avengers: Secret Wars', '2027-12-17', 0, 'TBA', {
     conf: 'derived',
-    note: 'Announced for December 2027.',
+    note: 'Scheduled for 17 December 2027. Concludes Phase Six and the Multiverse Saga.',
   }),
 ];
 
@@ -293,7 +255,7 @@ const tier1Shows = [
 /* TIER 2 — Canon-adjacent                                                    */
 /* -------------------------------------------------------------------------- */
 
-const t2 = { tier: 2 };
+const t2: Extra = { tier: 2 };
 
 const tier2 = [
   // Agents of S.H.I.E.L.D. (ABC). Seasons that interleave with films are split into blocks for story order.
@@ -430,10 +392,10 @@ const tier2 = [
 /* TIER 3 — Other universes                                                   */
 /* -------------------------------------------------------------------------- */
 
-const t3 = (u, platform = 'Theatrical') => ({ tier: 3, universe: u, platform });
-const fox = (id, title, release, runtime, when, o = {}) =>
+const t3 = (u: string, platform = 'Theatrical'): Extra => ({ tier: 3, universe: u, platform });
+const fox = (id: string, title: string, release: string, runtime: number, when: string, o: Extra = {}) =>
   film(id, title, release, runtime, when, { ...t3(U_FOX), saga: 'other', ...o });
-const other = (id, title, release, runtime, when, o = {}) =>
+const other = (id: string, title: string, release: string, runtime: number, when: string, o: Extra = {}) =>
   film(id, title, release, runtime, when, { ...t3(U_OTHER), saga: 'other', ...o });
 
 const FOX_NOTE =
@@ -580,7 +542,7 @@ const tier3 = [
 /* TIER 4 — Bonus material                                                    */
 /* -------------------------------------------------------------------------- */
 
-const t4 = { tier: 4, conf: 'unplaced' };
+const t4: Extra = { tier: 4, conf: 'unplaced' };
 
 const tier4 = [
   mk('doc', 'expanding-universe', 'Marvel Studios: Expanding the Universe', '2019-11-12', 0, 'N/A (documentary)', {
@@ -623,13 +585,14 @@ const scenes = [
   scene('scene-bw-pcs', 'black-widow', 'Black Widow · post-credits scene', '2021-07-09', 'Shortly before Hawkeye'),
   scene('scene-marvels-pcs', 'the-marvels', 'The Marvels · post-credits scene', '2023-11-10', 'After Monica crosses the rift'),
   scene('scene-tb-pcs2', 'thunderbolts', 'Thunderbolts* · second post-credits scene', '2025-05-02', 'December 2028', {
-    note: 'Likely leads into Doomsday.',
+    note: 'Leads directly into Doomsday.',
   }),
-  scene('scene-endgame-encore', 'endgame', 'Avengers: Endgame Encore · extra scenes', '2019-06-28', 'After Brand New Day', {
-    note: 'Only in the Endgame Encore cut: a pre-credits Peggy & Steve scene plus both post-credits scenes. Watch just before Doomsday.',
+  scene('scene-endgame-encore', 'endgame', 'Avengers: Endgame Encore · extra scenes', '2026-09-25', 'After Brand New Day', {
+    dp: 'm',
+    note: 'Only in the September 2026 Endgame Encore cut: an extended Peggy & Steve ending plus three credits scenes. Watch just before Doomsday.',
   }),
 ];
 
-export const TITLES = [...tier1Films, ...tier1Shows, ...tier2, ...tier3, ...tier4, ...scenes];
+export const TITLES: Title[] = [...tier1Films, ...tier1Shows, ...tier2, ...tier3, ...tier4, ...scenes];
 
 export const TITLE_BY_ID = new Map(TITLES.map((t) => [t.id, t]));

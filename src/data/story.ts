@@ -6,7 +6,7 @@
  *          segments, and relocated post-credits scenes, placed following Chronologeek.
  * Tail:    parallel-universe titles with no canonical placement, then bonus material.
  */
-export const STORY_ORDER = [
+export const STORY_ORDER: string[] = [
   '#Ancient history to the 1940s (1260 BC – 1947)',
   'eyes-of-wakanda',
   'first-avenger',
@@ -220,10 +220,10 @@ export const STORY_ORDER = [
 ];
 
 /**
- * The 58 titles on Countdown to Doom (countdowntodoom.vercel.app), in the same ids as this dataset.
+ * The titles on Countdown to Doom (countdowntodoom.vercel.app), in the same ids as this dataset.
  * Used for the "Doomsday prep" preset.
  */
-export const DOOMSDAY_PREP = [
+export const DOOMSDAY_PREP: string[] = [
   'iron-man',
   'incredible-hulk',
   'iron-man-2',
@@ -279,6 +279,41 @@ export const DOOMSDAY_PREP = [
   'ddba-s2',
   'thunderbolts',
   'ironheart',
+  'f4-first-steps',
+  'brand-new-day',
+  'visionquest',
+  'doomsday',
+];
+
+/**
+ * Fast track: the shortest route through the main saga that still makes Doomsday land.
+ * An editorial pick, favouring titles whose characters or threads the finale uses directly.
+ */
+export const FAST_TRACK: string[] = [
+  'iron-man',
+  'first-avenger',
+  'thor',
+  'avengers',
+  'winter-soldier',
+  'gotg',
+  'age-of-ultron',
+  'civil-war',
+  'ragnarok',
+  'black-panther',
+  'infinity-war',
+  'endgame',
+  'wandavision',
+  'loki-s1',
+  'shang-chi',
+  'no-way-home',
+  'multiverse-of-madness',
+  'wakanda-forever',
+  'loki-s2',
+  'x2',
+  'dofp',
+  'deadpool-wolverine',
+  'brave-new-world',
+  'thunderbolts',
   'f4-first-steps',
   'brand-new-day',
   'visionquest',
