@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, Clapperboard, FileText, SkipForward } from 'lucide-react';
+import { Check, Clapperboard, FileText, LocateFixed, SkipForward } from 'lucide-react';
 import type { Tier, Title } from '../data/types.ts';
+import { MarkButtons } from '../components/DossierDrawer.tsx';
 import { Bar, ICON, PageHead, Poster, Segmented, Spoiler } from '../components/ui.tsx';
 import {
   CORE,
@@ -11,6 +12,8 @@ import {
   fmtDate,
   fmtRuntime,
   FORMATS,
+  indiaOf,
+  isPreset,
   isUpcoming,
   KIND_LABEL,
   matches,
@@ -160,6 +163,59 @@ const LogEntry = memo(function LogEntry({ title: t, status, isNext, story, onOpe
   );
 });
 
+/* ------------------------------ up next ------------------------------ */
+
+interface UpNextProps {
+  title: Title | null;
+  /** For example "12 of 59, Doomsday prep" */
+  position: string;
+  story: boolean;
+  onOpen: (id: string) => void;
+  onLocate: (id: string) => void;
+}
+
+function UpNext({ title: t, position, story, onOpen, onLocate }: UpNextProps) {
+  if (!t) {
+    return (
+      <section className="upnext is-clear" aria-label="Up next">
+        <h2>All caught up</h2>
+        <p className="upnext-note">You have finished everything released in this view. Anything left is still to come.</p>
+      </section>
+    );
+  }
+  const services = indiaOf(t)?.stream.map(([name]) => name).join(', ');
+  const note = story && t.spoiler ? t.spoiler : t.note;
+  return (
+    <section className="upnext" aria-label="Up next" data-accent={toneOf(t)}>
+      <button type="button" className="upnext-poster" onClick={() => onOpen(t.id)} aria-label={`Open dossier: ${t.title}`}>
+        <Poster title={t} eager />
+      </button>
+      <div className="upnext-main">
+        <p className="code">
+          <b>Up next</b> {position}
+        </p>
+        <h2>
+          <button type="button" onClick={() => onOpen(t.id)}>
+            {t.title}
+          </button>
+        </h2>
+        <p className="rec-meta">
+          {[fmtDate(t), runtimeLabel(t), `Set: ${t.when}`, services && `Streaming in India: ${services}`].filter(Boolean).map((x) => (
+            <span key={x}>{x}</span>
+          ))}
+        </p>
+        {note && <p className="upnext-note">{note}</p>}
+      </div>
+      <div className="upnext-acts">
+        <MarkButtons title={t} />
+        <button type="button" className="btn btn-ghost" onClick={() => onLocate(t.id)}>
+          <LocateFixed {...ICON} /> Find in list
+        </button>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------ page ------------------------------ */
 
 const ORDERS = [
@@ -197,6 +253,13 @@ export function Journey() {
   const minutesLeft = real.reduce((n, t) => n + (statusOf(t.id, progress) ? 0 : t.runtime), 0);
   const next = nextUp(order, format, tiers, progress);
   const onOpen = useCallback((id: string) => open('title', id), [open]);
+
+  // Counted before "hide done" is applied, so the number does not shrink as you go.
+  const position = useMemo(() => {
+    const list = entriesFor(order).filter(({ title: t }) => t.kind !== 'scene' && matches(t, format, tiers));
+    const at = list.findIndex((e) => e.title.id === next?.id) + 1;
+    return `${at} of ${list.length}, ${isPreset(format) ? FORMATS.find((f) => f.id === format)?.label : `${order} order`}`;
+  }, [order, format, tiers, next]);
 
   /* Which section is on screen: drives the side navigation and the accent colour. */
   useEffect(() => {
@@ -260,6 +323,7 @@ export function Journey() {
     return () => window.clearTimeout(id);
   }, [focus, order, tiers, sections, setParams]);
 
+  const locate = (id: string) => setParams({ focus: id }, { replace: true, preventScrollReset: true });
   const toggleTier = (t: Tier) => {
     const on = tiers.includes(t) ? tiers.filter((x) => x !== t) : [...tiers, t].sort();
     if (on.length) patch({ tiers: on });
@@ -278,6 +342,8 @@ export function Journey() {
             : 'In the order it happens, from ancient Wakanda to the last incursion. Best for a rewatch: some reveals come early.'}
         </p>
       </PageHead>
+
+      <UpNext title={next} position={position} story={order === 'story'} onOpen={onOpen} onLocate={locate} />
 
       <div className="deck">
         <Segmented label="Order" value={order} options={[...ORDERS]} onChange={(v) => patch({ order: v })} />
@@ -349,8 +415,8 @@ export function Journey() {
                 type="button"
                 className="chip"
                 title={t.hint}
-                aria-pressed={format !== 'essential' && tiers.includes(t.id)}
-                disabled={format === 'essential'}
+                aria-pressed={!isPreset(format) && tiers.includes(t.id)}
+                disabled={isPreset(format)}
                 onClick={() => toggleTier(t.id)}
               >
                 {t.label}

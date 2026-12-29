@@ -3,7 +3,7 @@ import { TITLES, TITLE_BY_ID } from '../data/titles.ts';
 import type { Order, Tier } from '../data/types.ts';
 
 export type Mark = 'w' | 's';
-export type FormatFilter = 'all' | 'essential' | 'movies' | 'series' | 'specials';
+export type FormatFilter = 'all' | 'essential' | 'prep' | 'movies' | 'series' | 'specials';
 
 export interface State {
   codename: string;
@@ -52,7 +52,7 @@ export function cleanProgress(p: unknown): Record<string, Mark> {
   return out;
 }
 
-const FORMATS: FormatFilter[] = ['all', 'essential', 'movies', 'series', 'specials'];
+const FORMATS: FormatFilter[] = ['all', 'essential', 'prep', 'movies', 'series', 'specials'];
 
 function hydrate(raw: unknown): State {
   const d = defaults();

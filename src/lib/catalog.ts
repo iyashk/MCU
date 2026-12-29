@@ -37,12 +37,17 @@ export const TIERS: { id: Tier; label: string; hint: string }[] = [
 export const FORMATS: { id: FormatFilter; label: string }[] = [
   { id: 'all', label: 'All titles' },
   { id: 'essential', label: 'Fast track' },
+  { id: 'prep', label: 'Doomsday prep' },
   { id: 'movies', label: 'Movies' },
   { id: 'series', label: 'Series' },
   { id: 'specials', label: 'Specials' },
 ];
 
-const FORMAT_KINDS: Record<Exclude<FormatFilter, 'all' | 'essential'>, Kind[]> = {
+/** Filters that are a fixed list of titles, so the universe filter does not apply to them. */
+const presetOf = (format: FormatFilter) => (format === 'essential' ? FAST : format === 'prep' ? PREP : null);
+export const isPreset = (format: FormatFilter) => presetOf(format) !== null;
+
+const FORMAT_KINDS: Partial<Record<FormatFilter, Kind[]>> = {
   movies: ['film'],
   series: ['season', 'block'],
   specials: ['special', 'one-shot', 'short'],
@@ -61,10 +66,10 @@ export const KIND_LABEL: Record<Kind, string> = {
 };
 
 export function matches(t: Title, format: FormatFilter, tiers: Tier[]): boolean {
-  // The fast track is a fixed list, so it ignores the universe filter.
-  if (format === 'essential') return FAST.has(t.id) || (t.kind === 'scene' && t.parent !== undefined && FAST.has(t.parent));
+  const preset = presetOf(format);
+  if (preset) return preset.has(t.id) || (t.kind === 'scene' && t.parent !== undefined && preset.has(t.parent));
   if (!tiers.includes(t.tier)) return false;
-  return format === 'all' || FORMAT_KINDS[format].includes(t.kind);
+  return FORMAT_KINDS[format]?.includes(t.kind) ?? true;
 }
 
 /** Core canon that has been released: what the headline stats count. */
