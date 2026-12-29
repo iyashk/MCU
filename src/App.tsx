@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { DossierDrawer } from './components/DossierDrawer.tsx';
 import { Preloader } from './components/Preloader.tsx';
 import { Footer, Header } from './components/Shell.tsx';
@@ -79,6 +80,7 @@ export function App() {
       <Footer />
       <DossierDrawer />
       <Preloader />
+      <Analytics />
     </>
   );
 }
