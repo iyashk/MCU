@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { TITLES } from '../data/titles.ts';
 import { reducedMotion } from '../lib/motion.ts';
-import { onStage } from '../lib/stage.ts';
-import type { TimelineEngine } from './TimelineEngine.ts';
+import { onPulse, onStage } from '../lib/stage.ts';
+import type { StageMode, TimelineEngine } from './TimelineEngine.ts';
 
 const films = TITLES.filter((t) => t.kind === 'film' && t.tier === 1);
 const NODES: [number, number] = [
@@ -15,16 +15,16 @@ const isLowPower = () => window.matchMedia('(max-width: 820px)').matches || (nav
 /** Loaded on demand so three.js never blocks the first paint. The preloader waits for this same promise. */
 export const loadEngine = () => import('./TimelineEngine.ts');
 
-export function TimelineCanvas({ ambient }: { ambient: boolean }) {
+export function TimelineCanvas({ mode }: { mode: StageMode }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const engine = useRef<TimelineEngine | null>(null);
-  const ambientRef = useRef(ambient);
+  const modeRef = useRef(mode);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    ambientRef.current = ambient;
-    engine.current?.setAmbient(ambient);
-  }, [ambient]);
+    modeRef.current = mode;
+    engine.current?.setMode(mode);
+  }, [mode]);
 
   useEffect(() => {
     let gone = false;
@@ -36,8 +36,9 @@ export function TimelineCanvas({ ambient }: { ambient: boolean }) {
         if (gone || !canvas) return;
         const e = new Engine(canvas, { low: isLowPower(), still: reducedMotion(), nodes: NODES });
         engine.current = e;
-        e.setAmbient(ambientRef.current);
+        e.setMode(modeRef.current);
         const offStage = onStage((p) => e.setProgress(p));
+        const offPulse = onPulse(() => e.pulse());
         const move = (ev: PointerEvent) =>
           e.setPointer((ev.clientX / window.innerWidth) * 2 - 1, 1 - (ev.clientY / window.innerHeight) * 2);
         const observer = new ResizeObserver(() => e.resize());
@@ -46,6 +47,7 @@ export function TimelineCanvas({ ambient }: { ambient: boolean }) {
         e.start();
         cleanup = () => {
           offStage();
+          offPulse();
           observer.disconnect();
           window.removeEventListener('pointermove', move);
           e.dispose();
@@ -65,7 +67,7 @@ export function TimelineCanvas({ ambient }: { ambient: boolean }) {
   }, []);
 
   return (
-    <div className={`stage${ambient ? ' is-ambient' : ''}`} aria-hidden="true">
+    <div className={`stage is-${mode}`} aria-hidden="true">
       {!failed && <canvas ref={ref} className="stage-canvas" />}
       <div className="stage-tint" />
       <div className="grain" />

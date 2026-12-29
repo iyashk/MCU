@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, Clapperboard, FileText, LocateFixed, SkipForward } from 'lucide-react';
 import type { Tier, Title } from '../data/types.ts';
@@ -18,7 +18,6 @@ import {
   KIND_LABEL,
   matches,
   mustTitle,
-  nextUp,
   phaseLabel,
   runtimeLabel,
   tally,
@@ -29,8 +28,8 @@ import {
 } from '../lib/catalog.ts';
 import { finishDate, fmtLong } from '../lib/dates.ts';
 import { useDossier } from '../lib/dossier.ts';
-import { gsap, scrollToEl, useGsap } from '../lib/motion.ts';
-import { setTone } from '../lib/stage.ts';
+import { gsap, reducedMotion, ScrollTrigger, scrollToEl, useGsap, useTilt } from '../lib/motion.ts';
+import { firePulse, setStage, setTone } from '../lib/stage.ts';
 import { patch, statusOf, toggleMark, useStore, type Mark } from '../lib/store.ts';
 
 interface Section {
@@ -76,6 +75,23 @@ interface LogEntryProps {
 
 const LogEntry = memo(function LogEntry({ title: t, status, isNext, story, onOpen }: LogEntryProps) {
   const [intel, setIntel] = useState(false);
+  const poster = useRef<HTMLButtonElement>(null);
+  const before = useRef(status);
+
+  // The poster turns over once when the title is marked as watched, wherever that was done.
+  useEffect(() => {
+    const flipped = status === 'w' && before.current !== 'w';
+    before.current = status;
+    if (!flipped || reducedMotion()) return;
+    poster.current?.firstElementChild?.animate(
+      [
+        { transform: 'perspective(600px) translateZ(0) rotateY(0deg)' },
+        { transform: 'perspective(600px) translateZ(70px) rotateY(180deg)', offset: 0.5 },
+        { transform: 'perspective(600px) translateZ(0) rotateY(360deg)' },
+      ],
+      { duration: 900, easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
+    );
+  }, [status]);
   const scenes = creditsOf(t);
   const upcoming = isUpcoming(t);
   const cls = [
@@ -89,7 +105,7 @@ const LogEntry = memo(function LogEntry({ title: t, status, isNext, story, onOpe
   ];
   return (
     <li id={`rec-${t.id}`} className={cls.filter(Boolean).join(' ')} data-accent={toneOf(t)}>
-      <button type="button" className="rec-poster" onClick={() => onOpen(t.id)} aria-label={`Open dossier: ${t.title}`}>
+      <button ref={poster} type="button" className="rec-poster tilt" onClick={() => onOpen(t.id)} aria-label={`Open dossier: ${t.title}`}>
         <Poster title={t} />
       </button>
       <div className="rec-main">
@@ -166,7 +182,8 @@ const LogEntry = memo(function LogEntry({ title: t, status, isNext, story, onOpe
 /* ------------------------------ up next ------------------------------ */
 
 interface UpNextProps {
-  title: Title | null;
+  /** The next few titles still to watch. The first is the one to play. */
+  queue: Title[];
   /** For example "12 of 59, Doomsday prep" */
   position: string;
   story: boolean;
@@ -174,7 +191,16 @@ interface UpNextProps {
   onLocate: (id: string) => void;
 }
 
-function UpNext({ title: t, position, story, onOpen, onLocate }: UpNextProps) {
+function UpNext({ queue, position, story, onOpen, onLocate }: UpNextProps) {
+  const t = queue.at(0);
+  // The poster that was in front stays just long enough to fly off the stack.
+  const [gone, setGone] = useState<Title | null>(null);
+  const front = useRef(t);
+  useLayoutEffect(() => {
+    if (front.current && front.current !== t) setGone(front.current);
+    front.current = t;
+  }, [t]);
+
   if (!t) {
     return (
       <section className="upnext is-clear" aria-label="Up next">
@@ -186,11 +212,20 @@ function UpNext({ title: t, position, story, onOpen, onLocate }: UpNextProps) {
   const services = indiaOf(t)?.stream.map(([name]) => name).join(', ');
   const note = story && t.spoiler ? t.spoiler : t.note;
   return (
-    <section className="upnext" aria-label="Up next" data-accent={toneOf(t)}>
+    <section className="upnext tilt" aria-label="Up next" data-accent={toneOf(t)}>
       <button type="button" className="upnext-poster" onClick={() => onOpen(t.id)} aria-label={`Open dossier: ${t.title}`}>
-        <Poster title={t} eager />
+        {gone && !queue.includes(gone) && (
+          <span key={gone.id} className="upnext-card is-gone">
+            <Poster title={gone} eager />
+          </span>
+        )}
+        {queue.map((q, i) => (
+          <span key={q.id} className="upnext-card" data-depth={i}>
+            <Poster title={q} eager />
+          </span>
+        ))}
       </button>
-      <div className="upnext-main">
+      <div key={t.id} className="upnext-main">
         <p className="code">
           <b>Up next</b> {position}
         </p>
@@ -251,8 +286,15 @@ export function Journey() {
   const real = useMemo(() => titles.filter((t) => t.kind !== 'scene' && !isUpcoming(t)), [titles]);
   const total = tally(real, progress);
   const minutesLeft = real.reduce((n, t) => n + (statusOf(t.id, progress) ? 0 : t.runtime), 0);
-  const next = nextUp(order, format, tiers, progress);
   const onOpen = useCallback((id: string) => open('title', id), [open]);
+  const queue = useMemo(() => {
+    const left = entriesFor(order).filter(
+      ({ title: t }) => t.kind !== 'scene' && matches(t, format, tiers) && !isUpcoming(t) && !statusOf(t.id, progress),
+    );
+    return left.slice(0, 4).map((e) => e.title);
+  }, [order, format, tiers, progress]);
+
+  const next = queue.at(0);
 
   // Counted before "hide done" is applied, so the number does not shrink as you go.
   const position = useMemo(() => {
@@ -274,12 +316,61 @@ export function Journey() {
     return () => io.disconnect();
   }, [sections]);
   const tone = sections[active]?.tone ?? 'archive';
-  useEffect(() => setTone(tone), [tone]);
+  // Scrolling moves the camera here. With reduced motion it steps to each saga instead.
+  useEffect(() => setTone(tone, reducedMotion()), [tone]);
 
-  /* The rail fills as you scroll. */
+  useTilt();
+
+  /* The backdrop is bright behind the page heading and steps back once the list begins. */
+  useLayoutEffect(() => {
+    if (reducedMotion()) return;
+    const root = document.documentElement;
+    setStage(0);
+    root.classList.add('is-overture');
+    return () => root.classList.remove('is-overture');
+  }, []);
+
+  /* Watching something sends a pulse down the timeline. */
+  const watched = useMemo(() => Object.values(progress).filter((m) => m === 'w').length, [progress]);
+  const watchedBefore = useRef(watched);
+  useEffect(() => {
+    if (watched > watchedBefore.current) firePulse();
+    watchedBefore.current = watched;
+  }, [watched]);
+
+  /* Rows swing into place as they arrive, and fold back when they leave through the bottom. */
+  useEffect(() => {
+    const rows = log.current?.querySelectorAll<HTMLElement>('.rec') ?? [];
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const row = e.target as HTMLElement;
+          if (e.isIntersecting) row.dataset.in = '';
+          else if (e.boundingClientRect.top > 0) delete row.dataset.in;
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px' },
+    );
+    rows.forEach((r) => io.observe(r));
+    return () => io.disconnect();
+  }, [sections]);
+
+  /* The rail fills and the camera travels as you scroll. */
   useGsap(
     log,
     () => {
+      ScrollTrigger.create({
+        trigger: document.documentElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: (self) => setStage(self.progress),
+      });
+      ScrollTrigger.create({
+        trigger: log.current,
+        start: 'top 55%',
+        end: 'max',
+        onToggle: (self) => document.documentElement.classList.toggle('is-overture', !self.isActive),
+      });
       gsap.fromTo(
         '.rail-fill',
         { scaleY: 0 },
@@ -343,7 +434,7 @@ export function Journey() {
         </p>
       </PageHead>
 
-      <UpNext title={next} position={position} story={order === 'story'} onOpen={onOpen} onLocate={locate} />
+      <UpNext queue={queue} position={position} story={order === 'story'} onOpen={onOpen} onLocate={locate} />
 
       <div className="deck">
         <Segmented label="Order" value={order} options={[...ORDERS]} onChange={(v) => patch({ order: v })} />

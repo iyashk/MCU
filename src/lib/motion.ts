@@ -103,3 +103,37 @@ export function useGlow() {
     return () => window.removeEventListener('pointermove', move);
   }, []);
 }
+
+/**
+ * Feeds the pointer position to the nearest `.tilt` element as --tx and --ty, from -1 to 1.
+ * CSS turns them into 3D rotation, so elements choose their own depth.
+ */
+export function useTilt() {
+  useEffect(() => {
+    if (reducedMotion() || !window.matchMedia('(hover: hover)').matches) return;
+    let current: HTMLElement | null = null;
+    const set = (el: HTMLElement, x: number, y: number) => {
+      el.style.setProperty('--tx', x.toFixed(3));
+      el.style.setProperty('--ty', y.toFixed(3));
+    };
+    const release = () => {
+      if (current) set(current, 0, 0);
+      current = null;
+    };
+    const move = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>('.tilt') : null;
+      if (el !== current) release();
+      if (!el) return;
+      current = el;
+      const r = el.getBoundingClientRect();
+      set(el, ((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+    };
+    window.addEventListener('pointermove', move, { passive: true });
+    document.documentElement.addEventListener('pointerleave', release);
+    return () => {
+      release();
+      window.removeEventListener('pointermove', move);
+      document.documentElement.removeEventListener('pointerleave', release);
+    };
+  }, []);
+}

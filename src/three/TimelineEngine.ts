@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import {
   DUST_FRAG,
   DUST_VERT,
+  GATE_FRAG,
+  GATE_VERT,
   NODE_FRAG,
   NODE_VERT,
   STRAND_FRAG,
@@ -9,6 +11,20 @@ import {
   WORLD_FRAG,
   WORLD_VERT,
 } from './shaders.ts';
+
+/** lead = the Gateway, ride = the Journey, with gates and speed effects, ambient = a quiet backdrop */
+export type StageMode = 'lead' | 'ride' | 'ambient';
+
+/** Where the phase gates stand on the line. The two larger ones open and close the Multiverse Saga. */
+const GATES: [t: number, scale: number][] = [
+  [0.13, 1],
+  [0.23, 1],
+  [0.34, 1],
+  [0.46, 1.4],
+  [0.6, 1],
+  [0.74, 1],
+  [0.88, 1.4],
+];
 
 export interface EngineOptions {
   /** Fewer strands and particles, lower pixel ratio */
@@ -51,7 +67,7 @@ export class TimelineEngine {
   private worlds: THREE.Mesh[] = [];
   /** Shared by both worlds: faint on the horizon at first, full strength near the collision */
   private worldGain = { value: 0.3 };
-  private uniforms = { uTime: { value: 0 }, uPulse: { value: -0.2 }, uScale: { value: 800 } };
+  private uniforms = { uTime: { value: 0 }, uPulse: { value: -0.2 }, uScale: { value: 800 }, uGates: { value: 0 } };
 
   private progress = 0;
   private target = 0;
@@ -61,6 +77,12 @@ export class TimelineEngine {
   private last = 0;
   private running = false;
   private ambient = false;
+  private mode: StageMode = 'lead';
+  /** Smoothed travel speed, in timeline lengths per second */
+  private speed = 0;
+  /** 1 just after a pulse is fired, then fades: makes that pulse outrun the idle one */
+  private burst = 0;
+  private fov = 48;
   private skip = false;
   private canvas: HTMLCanvasElement;
   private opts: EngineOptions;
@@ -85,6 +107,7 @@ export class TimelineEngine {
     this.buildStrands();
     this.buildNodes();
     this.buildDust();
+    this.buildGates();
     this.buildWorlds();
     this.resize();
   }
@@ -210,6 +233,58 @@ export class TimelineEngine {
     this.scene.add(dust);
   }
 
+  private buildGates() {
+    const centre: number[] = [];
+    const sides: number[] = [];
+    const ups: number[] = [];
+    const polar: number[] = [];
+    const ts: number[] = [];
+    const spins: number[] = [];
+
+    for (const [t, scale] of GATES) {
+      const c = this.path.getPointAt(t);
+      const tangent = this.path.getTangentAt(t);
+      const side = new THREE.Vector3().crossVectors(tangent, UP).normalize();
+      const up = new THREE.Vector3().crossVectors(side, tangent);
+      const add = (angle: number, radius: number, spin: number) => {
+        centre.push(c.x, c.y, c.z);
+        sides.push(side.x, side.y, side.z);
+        ups.push(up.x, up.y, up.z);
+        polar.push(angle, radius * scale);
+        ts.push(t);
+        spins.push(spin);
+      };
+      const arc = (radius: number, from: number, to: number, spin: number) => {
+        const n = Math.ceil(((to - from) / (Math.PI * 2)) * 96);
+        for (let i = 0; i < n; i++) {
+          add(from + ((to - from) * i) / n, radius, spin);
+          add(from + ((to - from) * (i + 1)) / n, radius, spin);
+        }
+      };
+      const turn = Math.PI * 2;
+      arc(5.2, 0, turn, 0.06);
+      arc(5.32, 0, turn, 0.06);
+      for (let i = 0; i < 60; i++) {
+        const a = (i / 60) * turn;
+        add(a, 5.42, 0.06);
+        add(a, i % 5 ? 5.62 : 6, 0.06);
+      }
+      for (let i = 0; i < 12; i++) arc(4.8, (i / 12) * turn, ((i + 0.6) / 12) * turn, -0.16);
+      for (let i = 0; i < 3; i++) arc(6.5, (i / 3) * turn, ((i + 0.55) / 3) * turn, 0.3);
+    }
+
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(centre, 3));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(sides, 3));
+    g.setAttribute('aUp', new THREE.Float32BufferAttribute(ups, 3));
+    g.setAttribute('aPolar', new THREE.Float32BufferAttribute(polar, 2));
+    g.setAttribute('aT', new THREE.Float32BufferAttribute(ts, 1));
+    g.setAttribute('aSpin', new THREE.Float32BufferAttribute(spins, 1));
+    const gates = new THREE.LineSegments(g, this.material(GATE_VERT, GATE_FRAG));
+    gates.frustumCulled = false;
+    this.scene.add(gates);
+  }
+
   private buildWorlds() {
     const geometry = new THREE.SphereGeometry(7, this.opts.low ? 40 : 72, this.opts.low ? 28 : 48);
     const make = (x: number, color: [number, number, number]) => {
@@ -249,12 +324,20 @@ export class TimelineEngine {
     );
     // Beside the headline on wide screens, below it on tall ones.
     const wide = this.camera.aspect > 1;
+    // On the Journey the line keeps to the right, clear of the list.
+    const aside = wide ? -8 * this.uniforms.uGates.value : 0;
     this.camera.lookAt(
-      look.x + THREE.MathUtils.lerp(wide ? -9 : -1, 0, settle),
+      look.x + THREE.MathUtils.lerp(wide ? -9 : -1, aside, settle),
       look.y + THREE.MathUtils.lerp(wide ? 0 : 7, 0, settle),
       look.z,
     );
-    this.camera.rotateZ(this.pointer.x * -0.015 + Math.sin(this.uniforms.uTime.value * 0.08) * 0.02);
+    this.camera.rotateZ(this.pointer.x * -0.015 + Math.sin(this.uniforms.uTime.value * 0.08) * 0.02 - Math.max(-0.12, Math.min(0.12, this.speed * 0.7)));
+    // Scrolling fast widens the lens, which reads as acceleration.
+    const fov = this.fov + Math.min(Math.abs(this.speed) * 80, 14);
+    if (Math.abs(fov - this.camera.fov) > 0.01) {
+      this.camera.fov = fov;
+      this.camera.updateProjectionMatrix();
+    }
     this.worldGain.value = THREE.MathUtils.lerp(0.3, 1, THREE.MathUtils.smoothstep(p, 0.35, 0.8));
     const gap = 7.6 - THREE.MathUtils.smoothstep(p, 0.7, 1) * 0.55;
     this.worlds[0].position.x = -gap;
@@ -270,13 +353,18 @@ export class TimelineEngine {
 
     const dt = Math.min((now - this.last) / 1000, 0.1);
     this.last = now;
-    const travelling = Math.abs(this.target - this.progress) > 0.0005;
+    const travelling = Math.abs(this.target - this.progress) > 0.0005 || this.burst > 0.05;
     if (this.ambient && this.opts.low && !travelling) return;
 
     this.uniforms.uTime.value += dt;
-    this.uniforms.uPulse.value += dt * 0.17;
+    this.uniforms.uPulse.value += dt * (0.17 + this.burst * 0.5);
+    this.burst *= Math.exp(-dt * 1.1);
     if (this.uniforms.uPulse.value > 1.5) this.uniforms.uPulse.value = -0.2;
-    this.progress += (this.target - this.progress) * (1 - Math.exp(-dt * (this.ambient ? 1.6 : 5)));
+    const step = (this.target - this.progress) * (1 - Math.exp(-dt * (this.ambient ? 1.6 : 5)));
+    this.progress += step;
+    const riding = this.mode === 'ride';
+    this.speed += ((riding && dt > 0 ? step / dt : 0) - this.speed) * (1 - Math.exp(-dt * 4));
+    this.uniforms.uGates.value += ((riding ? 1 : 0) - this.uniforms.uGates.value) * (1 - Math.exp(-dt * 2.5));
     this.pointer.lerp(this.pointerTarget, 1 - Math.exp(-dt * 3));
     this.draw();
   };
@@ -294,8 +382,21 @@ export class TimelineEngine {
     }
   }
 
-  setAmbient(on: boolean) {
-    this.ambient = on;
+  setMode(mode: StageMode) {
+    this.mode = mode;
+    // Phones keep the cheaper loop on the Journey too: it draws only while the camera is moving.
+    this.ambient = mode === 'ambient' || (mode === 'ride' && this.opts.low);
+    if (this.opts.still) {
+      this.uniforms.uGates.value = mode === 'ride' ? 1 : 0;
+      this.draw();
+    }
+  }
+
+  /** A burst of light that runs ahead of the camera, lighting films and gates as it passes them. */
+  pulse() {
+    if (this.opts.still) return;
+    this.uniforms.uPulse.value = 0.02 + this.progress * 0.8;
+    this.burst = 1;
   }
 
   /** x and y from -1 to 1 */
@@ -308,7 +409,8 @@ export class TimelineEngine {
     const h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 62 : 48;
+    this.fov = w < h ? 62 : 48;
+    this.camera.fov = this.fov;
     this.camera.updateProjectionMatrix();
     this.uniforms.uScale.value = h * this.renderer.getPixelRatio();
     this.draw();

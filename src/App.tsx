@@ -64,7 +64,7 @@ export function App() {
 
   return (
     <>
-      <TimelineCanvas ambient={pathname !== '/'} />
+      <TimelineCanvas mode={pathname === '/' ? 'lead' : pathname === '/journey' ? 'ride' : 'ambient'} />
       <Header />
       <main id="main" tabIndex={-1}>
         <Routes>

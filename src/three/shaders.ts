@@ -121,6 +121,46 @@ export const DUST_FRAG = /* glsl */ `
   }
 `;
 
+/** Rings the camera flies through between phases. Each part turns at its own speed around the line. */
+export const GATE_VERT = /* glsl */ `
+  attribute vec3 aSide;
+  attribute vec3 aUp;
+  attribute vec2 aPolar;
+  attribute float aT;
+  attribute float aSpin;
+  uniform float uTime;
+  uniform float uPulse;
+  varying float vT;
+  varying float vA;
+  varying float vWave;
+  void main() {
+    float wave = exp(-pow((aT - uPulse) * 16.0, 2.0));
+    float angle = aPolar.x + uTime * aSpin;
+    float r = aPolar.y * (1.0 + wave * 0.14);
+    vec3 p = position + aSide * cos(angle) * r + aUp * sin(angle) * r;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    float d = -mv.z;
+    vT = aT;
+    vWave = wave;
+    vA = (1.0 - smoothstep(14.0, 62.0, d)) * smoothstep(0.8, 5.0, d);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+export const GATE_FRAG = /* glsl */ `
+  precision highp float;
+  uniform float uGates;
+  varying float vT;
+  varying float vA;
+  varying float vWave;
+  ${RAMP}
+  void main() {
+    float a = clamp(vA * (0.55 + vWave), 0.0, 1.0) * uGates;
+    vec3 c = mix(ramp(vT), vec3(1.0), clamp(vWave * 0.6, 0.0, 1.0));
+    gl_FragColor = vec4(c * a, a);
+  }
+`;
+
 /** Two worlds about to touch: the incursion waiting at the end of the line. */
 export const WORLD_VERT = /* glsl */ `
   varying vec3 vNormalV;

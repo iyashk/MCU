@@ -23,6 +23,20 @@ export function onStage(l: Listener) {
   };
 }
 
+const pulseListeners = new Set<() => void>();
+
+/** Sends a burst of light down the timeline from where the camera is. */
+export function firePulse() {
+  for (const l of pulseListeners) l();
+}
+
+export function onPulse(l: () => void) {
+  pulseListeners.add(l);
+  return () => {
+    pulseListeners.delete(l);
+  };
+}
+
 /** Recolours the interface. On every page except the Gateway it also moves the camera to that part of the timeline. */
 export function setTone(tone: Tone, moveCamera = true) {
   document.documentElement.dataset.tone = tone;

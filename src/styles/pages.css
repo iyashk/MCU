@@ -258,7 +258,7 @@
 
 .upnext {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr) auto;
+  grid-template-columns: 206px minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px 30px;
   margin-bottom: 32px;
@@ -267,7 +267,88 @@
   border-radius: var(--radius);
   background:
     linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 58%),
-    rgba(11, 16, 27, 0.8);
+    rgba(11, 16, 27, 0.88);
+}
+/* The panel is a small 3D scene: it leans towards the pointer and its contents float at different depths. */
+.upnext:not(.is-clear) {
+  transform: perspective(1300px) rotateX(calc(var(--ty, 0) * -3.5deg)) rotateY(calc(var(--tx, 0) * 4.5deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease-out;
+}
+.upnext-poster {
+  position: relative;
+  width: 128px;
+  aspect-ratio: 2 / 3;
+  transform: translate3d(12px, 0, 66px);
+  transform-style: preserve-3d;
+}
+.upnext-card {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.8s var(--ease),
+    opacity 0.5s;
+  animation: deal 0.9s var(--ease) backwards;
+}
+.upnext-card[data-depth='0'] {
+  z-index: 4;
+}
+.upnext-card[data-depth='1'] {
+  z-index: 3;
+  opacity: 0.62;
+  transform: translate3d(34px, 0, -14px) rotateY(-14deg) scale(0.93);
+  animation-delay: 0.07s;
+}
+.upnext-card[data-depth='2'] {
+  z-index: 2;
+  opacity: 0.4;
+  transform: translate3d(63px, 0, -28px) rotateY(-18deg) scale(0.86);
+  animation-delay: 0.14s;
+}
+.upnext-card[data-depth='3'] {
+  z-index: 1;
+  opacity: 0.22;
+  transform: translate3d(88px, 0, -40px) rotateY(-20deg) scale(0.79);
+  animation-delay: 0.21s;
+}
+.upnext-card.is-gone {
+  z-index: 5;
+  animation: fly-off 0.75s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate3d(180px, 0, -320px) rotateY(-80deg);
+  }
+}
+@keyframes fly-off {
+  to {
+    visibility: hidden;
+    opacity: 0;
+    transform: translate3d(-70px, -50px, 260px) rotateY(75deg) rotateZ(-10deg);
+  }
+}
+.upnext-main,
+.upnext-acts {
+  transition: transform 0.45s var(--ease);
+}
+/* Flat at rest so the text stays sharp; it lifts off the panel on hover */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .upnext:hover .upnext-main {
+    transform: translateZ(26px);
+  }
+  .upnext:hover .upnext-acts {
+    transform: translateZ(20px);
+  }
+}
+.upnext-main {
+  animation: turn-in 0.7s var(--ease) backwards;
+}
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, -40px) rotateX(-50deg);
+  }
 }
 .upnext.is-clear {
   grid-template-columns: minmax(0, 1fr);
@@ -445,6 +526,48 @@
 }
 .rec:hover {
   background: rgba(19, 27, 46, 0.45);
+}
+/* Posters lean towards the pointer and catch the light */
+.rec-poster .poster {
+  transform: perspective(480px) rotateX(calc(var(--ty, 0) * -16deg)) rotateY(calc(var(--tx, 0) * 20deg))
+    scale(var(--lift, 1));
+  transition: transform 0.3s ease-out;
+}
+.rec-poster:hover {
+  --lift: 1.09;
+}
+.rec-poster .poster::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at calc(50% + var(--tx, 0) * 50%) calc(50% + var(--ty, 0) * 50%),
+    rgba(255, 255, 255, 0.34),
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.rec-poster:hover .poster::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rec-poster,
+  .rec-main {
+    transition:
+      transform 0.95s var(--ease),
+      opacity 0.6s;
+  }
+  .rec-poster {
+    transform-origin: left;
+  }
+  .rec:not([data-in]) .rec-poster {
+    transform: perspective(700px) rotateY(-78deg) translateZ(-40px);
+  }
+  .rec:not([data-in]) .rec-main {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 34px, -90px) rotateX(-32deg);
+  }
 }
 /* The station on the rail */
 .rec::after {
@@ -1229,12 +1352,21 @@
     padding-bottom: 72px;
   }
   .upnext {
-    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-columns: 126px minmax(0, 1fr);
     gap: 16px 18px;
     padding: 16px;
   }
   .upnext-poster {
     align-self: start;
+    width: 92px;
+    transform: none;
+  }
+  .upnext-card[data-depth='1'] {
+    transform: translate3d(22px, 0, -14px) rotateY(-14deg) scale(0.93);
+  }
+  .upnext-card[data-depth='2'],
+  .upnext-card[data-depth='3'] {
+    opacity: 0;
   }
   .upnext-acts {
     flex-flow: row wrap;
