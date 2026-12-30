@@ -37,7 +37,7 @@ export function onPulse(l: () => void) {
   };
 }
 
-/** Recolours the interface. On every page except the Gateway it also moves the camera to that part of the timeline. */
+/** Sets the light behind the page to a saga's colour. On every page except the Gateway it also moves the camera to that part of the timeline. */
 export function setTone(tone: Tone, moveCamera = true) {
   document.documentElement.dataset.tone = tone;
   if (moveCamera) setStage(REST[tone]);

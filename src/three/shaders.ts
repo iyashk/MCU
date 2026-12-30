@@ -3,16 +3,15 @@
  * `position`, `projectionMatrix` and the other built-ins are declared by THREE.ShaderMaterial.
  */
 
-/** Saga colour along the timeline: archive cyan, Infinity gold, TVA amber, Doom emerald. */
+/** Saga colour along the timeline: Marvel red, Infinity gold, Multiverse blue, then red again for Doomsday. */
 const RAMP = /* glsl */ `
   vec3 ramp(float t) {
-    vec3 cyan = vec3(0.220, 0.741, 0.973);
-    vec3 gold = vec3(0.961, 0.620, 0.043);
-    vec3 amber = vec3(0.976, 0.451, 0.086);
-    vec3 doom = vec3(0.063, 0.725, 0.506);
-    vec3 c = mix(cyan, gold, smoothstep(0.06, 0.20, t));
-    c = mix(c, amber, smoothstep(0.44, 0.58, t));
-    return mix(c, doom, smoothstep(0.76, 0.90, t));
+    vec3 red = vec3(0.960, 0.150, 0.170);
+    vec3 gold = vec3(1.000, 0.600, 0.110);
+    vec3 blue = vec3(0.230, 0.560, 1.000);
+    vec3 c = mix(red, gold, smoothstep(0.08, 0.22, t));
+    c = mix(c, blue, smoothstep(0.44, 0.58, t));
+    return mix(c, red, smoothstep(0.76, 0.90, t));
   }
 `;
 
@@ -117,7 +116,7 @@ export const DUST_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float a = (1.0 - smoothstep(0.0, 1.0, d)) * vA;
-    gl_FragColor = vec4(vec3(0.72, 0.82, 0.95) * a, a);
+    gl_FragColor = vec4(vec3(0.92, 0.88, 0.88) * a, a);
   }
 `;
 

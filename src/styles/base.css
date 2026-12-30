@@ -1,29 +1,37 @@
 /* ------------------------------ tokens ------------------------------ */
 
-@property --accent {
+@property --ambient {
   syntax: '<color>';
   inherits: true;
-  initial-value: #38bdf8;
+  initial-value: #e62429;
 }
 
 :root {
-  --bg: #05070b;
-  --raised: #0b101b;
-  --glass: #131b2e;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --text: #e2e8f0;
-  --bright: #f8fafc;
-  --muted: #9aa8bc;
-  --danger: #f87171;
+  --bg: #08080a;
+  --raised: #121215;
+  --glass: #242429;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --text: #ececef;
+  --bright: #ffffff;
+  --muted: #a6a6af;
+  --danger: #ff6b6b;
 
-  --cyan: #38bdf8;
-  --gold: #f59e0b;
-  --amber: #f97316;
-  --emerald: #10b981;
-  --accent: var(--cyan);
+  /* Printed-comic primaries: red leads everywhere, gold and blue only mark the two sagas */
+  --red: #e62429;
+  --gold: #ffb02e;
+  --blue: #4a9bff;
+  --silver: #c9c9d1;
+  /* `accent` is for lines, icons and text on black, so it is a touch brighter than the red used for fills */
+  --accent: #ff3b41;
+  --fill: var(--red);
+  --on-fill: #ffffff;
+  /* The light behind the page: the one large surface that follows the saga on screen */
+  --ambient: var(--red);
 
-  --display: 'Space Grotesk', system-ui, sans-serif;
+  /* Poster lettering for headlines, its lighter cousin for titles */
+  --poster: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --body: 'Inter', system-ui, sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, monospace;
 
@@ -36,24 +44,31 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: dark;
-  transition: --accent 0.9s ease;
+  transition: --ambient 0.9s ease;
 }
 
-/* The page follows the saga on screen; `data-accent` pins one element to its own saga. */
-[data-tone='infinity'],
+[data-tone='infinity'] {
+  --ambient: #f58a1f;
+}
+[data-tone='multiverse'] {
+  --ambient: var(--blue);
+}
+
+/* `data-accent` marks one element with its saga. Phase Six keeps the house red. */
 [data-accent='infinity'] {
   --accent: var(--gold);
+  --fill: var(--gold);
+  --on-fill: var(--bg);
 }
-[data-tone='multiverse'],
 [data-accent='multiverse'] {
-  --accent: var(--amber);
-}
-[data-tone='doom'],
-[data-accent='doom'] {
-  --accent: var(--emerald);
+  --accent: var(--blue);
+  --fill: var(--blue);
+  --on-fill: var(--bg);
 }
 [data-accent='archive'] {
-  --accent: var(--cyan);
+  --accent: var(--silver);
+  --fill: var(--silver);
+  --on-fill: var(--bg);
 }
 
 /* ------------------------------ reset ------------------------------ */
@@ -69,7 +84,7 @@
 html {
   background: var(--bg);
   scrollbar-gutter: stable;
-  scrollbar-color: #2a3850 transparent;
+  scrollbar-color: #44444b transparent;
   -webkit-text-size-adjust: 100%;
 }
 html.is-locked {
@@ -120,11 +135,16 @@ h1,
 h2,
 h3 {
   color: var(--bright);
+  font-family: var(--poster);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+h3 {
   font-family: var(--display);
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
+  text-transform: none;
 }
 p {
   text-wrap: pretty;
@@ -137,8 +157,8 @@ main:focus {
   outline: none;
 }
 ::selection {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--red);
+  color: var(--bright);
 }
 [hidden] {
   display: none !important;
@@ -179,8 +199,27 @@ main:focus {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(60vw 50vh at 82% -6%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 70%),
-    radial-gradient(50vw 40vh at 6% 104%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%);
+    radial-gradient(64vw 56vh at 88% -8%, color-mix(in srgb, var(--ambient) 30%, transparent), transparent 70%),
+    radial-gradient(50vw 40vh at 4% 106%, color-mix(in srgb, var(--red) 13%, transparent), transparent 70%);
+}
+/* Print dots, as if the corner of the page were a comic panel. They stay red whatever the saga. */
+.stage-tint::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: min(62vw, 1000px);
+  height: 420px;
+  background: var(--red);
+  opacity: 0.58;
+  transition: opacity 0.6s ease;
+  mask:
+    url('/halftone.svg') top right / 336px 420px repeat-x,
+    linear-gradient(to left, #000, transparent 92%);
+  mask-composite: intersect;
+}
+/* Out of the way once the Journey list is being read */
+html:not(.is-overture) .stage.is-ride .stage-tint::after {
+  opacity: 0.1;
 }
 .grain {
   position: absolute;

@@ -13,17 +13,6 @@ const NAV = [
   { to: '/storyline', label: 'Storyline', Icon: BookOpen },
 ];
 
-function Mark() {
-  return (
-    <svg viewBox="0 0 32 32" className="brand-mark" aria-hidden="true">
-      <path d="M2 16 H30" />
-      <path d="M11 16 C16 16 17 6 25 5" />
-      <path d="M15 16 C20 16 21 26 28 27" />
-      <circle cx="11" cy="16" r="2.6" />
-    </svg>
-  );
-}
-
 export function Header() {
   const { codename } = useStore();
   const [searching, setSearching] = useState(false);
@@ -47,8 +36,7 @@ export function Header() {
       </a>
       <header className="top">
         <Link to="/" className="brand" aria-label="Marvelathon, home">
-          <Mark />
-          <span>Marvelathon</span>
+          Marvelathon
         </Link>
         <nav className="top-nav" aria-label="Main">
           {NAV.map(({ to, label }) => (

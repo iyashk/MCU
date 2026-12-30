@@ -306,8 +306,8 @@ export class TimelineEngine {
       this.worlds.push(mesh);
       this.scene.add(mesh);
     };
-    make(-7.6, [0.22, 0.74, 0.97]);
-    make(7.6, [0.06, 0.73, 0.51]);
+    make(-7.6, [0.23, 0.56, 1.0]);
+    make(7.6, [0.96, 0.15, 0.17]);
   }
 
   private place() {

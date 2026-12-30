@@ -6,9 +6,8 @@
   margin-bottom: clamp(26px, 4vw, 44px);
 }
 .page-head h1 {
-  font-size: clamp(44px, 8vw, 104px);
-  line-height: 0.94;
-  letter-spacing: -0.05em;
+  font-size: clamp(52px, 8.4vw, 116px);
+  line-height: 1.04;
   text-transform: uppercase;
 }
 .page-lede {
@@ -29,7 +28,7 @@
   margin: 0 calc(var(--edge) * -1);
   padding: 6px var(--edge);
   border-block: 1px solid var(--line);
-  background: rgba(5, 7, 11, 0.86);
+  background: rgba(8, 8, 10, 0.86);
   backdrop-filter: blur(16px);
 }
 .deck > .chip,
@@ -76,9 +75,8 @@
 }
 .lost h1 {
   max-width: 12ch;
-  font-size: clamp(44px, 8vw, 104px);
-  line-height: 0.94;
-  letter-spacing: -0.05em;
+  font-size: clamp(52px, 8.4vw, 116px);
+  line-height: 1.04;
 }
 .lost p {
   color: var(--muted);
@@ -98,9 +96,8 @@
   margin-block: auto;
 }
 .hero h1 {
-  font-size: clamp(50px, 10.4vw, 168px);
-  line-height: 0.88;
-  letter-spacing: -0.06em;
+  font-size: clamp(56px, 11.4vw, 184px);
+  line-height: 1.02;
   text-transform: uppercase;
   text-wrap: nowrap;
 }
@@ -139,7 +136,7 @@
   margin: 0 calc(var(--edge) * -1);
   padding: 22px var(--edge);
   border-top: 1px solid var(--line);
-  background: rgba(5, 7, 11, 0.6);
+  background: rgba(8, 8, 10, 0.6);
   backdrop-filter: blur(14px);
 }
 .hero-stats dt {
@@ -149,8 +146,7 @@
 .hero-stats dd {
   margin: 0;
   color: var(--bright);
-  font: 600 clamp(20px, 2.1vw, 30px) / 1.2 var(--display);
-  letter-spacing: -0.03em;
+  font: 700 clamp(24px, 2.4vw, 36px) / 1.15 var(--display);
   font-variant-numeric: tabular-nums;
 }
 .hero-stats dd span {
@@ -185,14 +181,13 @@
   padding: 30px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: rgba(11, 16, 27, 0.76);
+  background: rgba(18, 18, 21, 0.76);
   backdrop-filter: blur(18px);
 }
 .chapter-panel h2 {
   margin: 8px 0 16px;
-  font-size: clamp(38px, 5vw, 62px);
-  line-height: 0.95;
-  letter-spacing: -0.045em;
+  font-size: clamp(40px, 5vw, 66px);
+  line-height: 1.06;
   text-transform: uppercase;
 }
 .chapter-panel .bar {
@@ -233,8 +228,7 @@
 }
 .directory b {
   color: var(--bright);
-  font: 700 clamp(42px, 7vw, 98px) / 0.95 var(--display);
-  letter-spacing: -0.055em;
+  font: 400 clamp(42px, 7vw, 98px) / 1.05 var(--poster);
   text-transform: uppercase;
   transition:
     color 0.3s,
@@ -267,7 +261,7 @@
   border-radius: var(--radius);
   background:
     linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, transparent), transparent 58%),
-    rgba(11, 16, 27, 0.88);
+    rgba(18, 18, 21, 0.88);
 }
 /* The panel is a small 3D scene: it leans towards the pointer and its contents float at different depths. */
 .upnext:not(.is-clear) {
@@ -363,7 +357,6 @@
   margin: 8px 0 12px;
   font-size: clamp(26px, 3.6vw, 48px);
   line-height: 1;
-  letter-spacing: -0.045em;
 }
 .upnext.is-clear h2 {
   margin: 0;
@@ -404,8 +397,7 @@
 }
 .side-total b {
   color: var(--bright);
-  font: 700 46px/1 var(--display);
-  letter-spacing: -0.03em;
+  font: 400 48px/1.1 var(--poster);
 }
 .side-total p span,
 .side-saga > span,
@@ -508,7 +500,6 @@
 .log-sec h2 {
   margin-bottom: 8px;
   font-size: clamp(28px, 3.6vw, 48px);
-  letter-spacing: -0.045em;
   text-transform: uppercase;
 }
 .rec {
@@ -525,7 +516,7 @@
   border-top: 1px solid var(--line);
 }
 .rec:hover {
-  background: rgba(19, 27, 46, 0.45);
+  background: rgba(36, 36, 41, 0.45);
 }
 /* Posters lean towards the pointer and catch the light */
 .rec-poster .poster {
@@ -577,7 +568,7 @@
   left: -25px;
   width: 11px;
   height: 11px;
-  border: 2px solid #48586f;
+  border: 2px solid #5a5a63;
   border-radius: 50%;
   background: var(--bg);
   transition: border-color 0.3s;
@@ -599,7 +590,7 @@
   left: -70px;
   width: 64px;
   height: 52px;
-  border: solid #48586f;
+  border: solid #5a5a63;
   border-width: 0 0 2px 2px;
   border-radius: 0 0 0 34px;
   background: none;
@@ -616,7 +607,7 @@
 }
 .rec h3 {
   margin: 3px 0 6px;
-  font-size: clamp(18px, 1.7vw, 23px);
+  font-size: clamp(21px, 1.9vw, 26px);
   line-height: 1.15;
 }
 .rec h3 button:hover {
@@ -625,8 +616,8 @@
 .rec mark {
   margin-left: 10px;
   padding: 2px 7px;
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
   font-weight: 600;
 }
 .rec mark.quiet {
@@ -661,7 +652,7 @@
   font-weight: 500;
 }
 .rec-tools .none {
-  color: #7485a0;
+  color: #8b8b95;
   font-weight: 400;
 }
 .rec-tools button:hover,
@@ -694,7 +685,7 @@
   height: 44px;
   border: 1px solid transparent;
   border-radius: var(--radius);
-  color: #7485a0;
+  color: #8b8b95;
   transition:
     color 0.2s,
     background-color 0.2s,
@@ -709,8 +700,8 @@
 }
 .mark-w[aria-pressed='true'] {
   border-color: var(--accent);
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .mark-s[aria-pressed='true'] {
   color: var(--accent);
@@ -747,11 +738,11 @@
   padding: 22px;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: rgba(11, 16, 27, 0.8);
+  background: rgba(18, 18, 21, 0.8);
   transition: background-color 0.3s;
 }
 .file:hover {
-  background: rgba(19, 27, 46, 0.8);
+  background: rgba(36, 36, 41, 0.8);
 }
 .file .code {
   display: flex;
@@ -763,7 +754,7 @@
   font-style: normal;
 }
 .file[data-side='Hero'] .code i {
-  color: var(--cyan);
+  color: var(--blue);
 }
 .file[data-side='Villain'] .code i {
   color: var(--danger);
@@ -774,8 +765,7 @@
 .file b {
   margin-top: 22px;
   color: var(--bright);
-  font: 700 27px/1.05 var(--display);
-  letter-spacing: -0.035em;
+  font: 700 31px/1.05 var(--display);
 }
 .file em {
   margin-top: 4px;
@@ -828,7 +818,7 @@
 }
 .thread-line {
   fill: none;
-  stroke: #33435b;
+  stroke: #404047;
   stroke-width: 2;
   transition: stroke 0.3s;
 }
@@ -839,7 +829,7 @@
   cursor: pointer;
 }
 .thread:hover .thread-line {
-  stroke: #64789a;
+  stroke: #85858f;
 }
 .thread.is-on .thread-line {
   stroke: var(--accent);
@@ -852,7 +842,7 @@
   fill: transparent;
 }
 .thread-name text {
-  font: 600 15px var(--display);
+  font: 600 17px var(--display);
 }
 .thread:hover .thread-name text,
 .thread.is-on .thread-name text {
@@ -873,7 +863,7 @@
 }
 .node circle {
   fill: var(--bg);
-  stroke: #5b6e8c;
+  stroke: #74747e;
   stroke-width: 2;
 }
 .node .node-hit {
@@ -881,7 +871,7 @@
   stroke: none;
 }
 .node.is-done circle:not(.node-hit, .hub-halo) {
-  fill: #5b6e8c;
+  fill: #74747e;
 }
 .thread.is-on .node circle:not(.node-hit),
 .hub circle {
@@ -905,7 +895,7 @@
 }
 .map .hub text {
   fill: var(--bright);
-  font: 700 19px var(--display);
+  font: 700 22px var(--display);
 }
 .map .hub.is-future text {
   fill: var(--muted);
@@ -930,7 +920,6 @@
   margin-bottom: 16px;
   font-size: clamp(34px, 5vw, 66px);
   line-height: 0.95;
-  letter-spacing: -0.05em;
   text-transform: uppercase;
 }
 .thread-detail header p,
@@ -949,8 +938,7 @@
 }
 .thread-detail li > button {
   color: var(--bright);
-  font: 600 18px/1.35 var(--display);
-  letter-spacing: -0.02em;
+  font: 600 21px/1.3 var(--display);
 }
 .thread-detail li > button:hover {
   color: var(--accent);
@@ -988,8 +976,7 @@
 }
 .catch-figure b {
   color: var(--bright);
-  font: 700 clamp(100px, 13vw, 190px) / 0.8 var(--display);
-  letter-spacing: -0.07em;
+  font: 400 clamp(100px, 13vw, 190px) / 1 var(--poster);
 }
 .catch-figure dl {
   margin-top: 24px;
@@ -1067,7 +1054,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid #5b6e8c;
+  border: 1px solid #74747e;
   border-radius: 2px;
   color: transparent;
 }
@@ -1081,8 +1068,8 @@
 }
 .is-done > .tick {
   border-color: var(--accent);
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--fill);
+  color: var(--on-fill);
 }
 .check-name {
   padding: 8px 0;
@@ -1126,7 +1113,7 @@
 }
 .toc small {
   display: block;
-  color: #7485a0;
+  color: #8b8b95;
   font: 500 11.5px/1.6 var(--mono);
 }
 .toc button:hover {
@@ -1146,7 +1133,6 @@
   margin-top: 12px;
   font-size: clamp(34px, 5vw, 64px);
   line-height: 0.98;
-  letter-spacing: -0.045em;
 }
 .prose > p,
 .prose-fig > p {
@@ -1168,7 +1154,6 @@
 .prose blockquote p {
   color: var(--bright);
   font: 500 clamp(22px, 2.6vw, 30px) / 1.3 var(--display);
-  letter-spacing: -0.025em;
 }
 .prose cite {
   color: var(--muted);
@@ -1178,7 +1163,7 @@
 .sealed {
   padding: 34px;
   border: 1px solid var(--line-strong);
-  background: rgba(11, 16, 27, 0.7);
+  background: rgba(18, 18, 21, 0.7);
 }
 .sealed h3 {
   font-size: 25px;
@@ -1213,7 +1198,7 @@
   gap: 28px 48px;
   padding: 28px 30px;
   border: 1px solid var(--line-strong);
-  background: rgba(11, 16, 27, 0.7);
+  background: rgba(18, 18, 21, 0.7);
 }
 .badge label,
 .badge dt {
@@ -1228,7 +1213,6 @@
   background: none;
   color: var(--bright);
   font: 700 clamp(26px, 4vw, 42px) / 1.2 var(--display);
-  letter-spacing: -0.04em;
   outline: none;
 }
 .badge input:focus {
@@ -1373,7 +1357,8 @@
     grid-column: 1 / -1;
   }
   .hero h1 {
-    font-size: clamp(48px, 17.2vw, 128px);
+    font-size: clamp(46px, 16.4vw, 128px);
+    line-height: 0.98;
     text-wrap: wrap;
   }
   .hero {
@@ -1381,7 +1366,7 @@
   }
   .hero-copy {
     margin-block: 0 auto;
-    padding-bottom: 170px;
+    padding-bottom: 104px;
   }
   .hero-stats {
     grid-template-columns: 1fr 1fr;
