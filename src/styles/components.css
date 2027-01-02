@@ -708,8 +708,8 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 26px;
-  background: var(--red);
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--bright);
   transition:
     opacity 0.6s ease,
     visibility 0.6s;
@@ -732,6 +732,7 @@ dialog::backdrop {
 }
 .boot-line,
 .boot-branch {
+  stroke: var(--accent);
   stroke-width: 2;
 }
 .boot-row {
@@ -747,7 +748,6 @@ dialog::backdrop {
 }
 .boot .btn-ghost {
   min-width: 88px;
-  color: #ffffff;
 }
 
 /* ------------------------------ small screens ------------------------------ */
